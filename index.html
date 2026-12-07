@@ -643,6 +643,41 @@
       width: 100%;
       max-width: 400px;
     }
+
+    /* Banner de Instalação PWA Mobile */
+    .install-banner {
+      position: fixed;
+      left: 14px;
+      right: 14px;
+      bottom: 16px;
+      max-width: 412px;
+      margin: 0 auto;
+      background: #141417;
+      border: 1px solid #3A3A42;
+      border-radius: 16px;
+      padding: 14px 16px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.9);
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .install-banner-top {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .install-banner-text {
+      flex: 1;
+      font-size: 0.85rem;
+      line-height: 1.35;
+      color: #EAEAEA;
+    }
+    .install-banner-actions {
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+    }
   </style>
 </head>
 <body>
@@ -839,6 +874,22 @@
       </div>
     </div>
 
+
+    <!-- ==================== BANNER INSTALAÇÃO AUTOMÁTICA MOBILE ==================== -->
+    <div id="install-banner" class="install-banner hidden">
+      <div class="install-banner-top">
+        <span id="crest-install"></span>
+        <div class="install-banner-text" id="install-banner-msg">
+          <strong>Instalar Portão 4º BPM</strong><br/>
+          Adicione este app à sua tela inicial para acesso rápido com digital.
+        </div>
+      </div>
+      <div class="install-banner-actions">
+        <button type="button" class="btn btn-dark" style="padding:8px 12px; font-size:0.78rem;" id="btn-dismiss-install">AGORA NÃO</button>
+        <button type="button" class="btn btn-primary-blue" style="margin-top:0; width:auto; padding:8px 16px; font-size:0.8rem;" id="btn-confirm-install">INSTALAR APP</button>
+      </div>
+    </div>
+
   </div>
 
   <script>
@@ -854,7 +905,7 @@
     document.getElementById("crest-adm").innerHTML = getCrestSVG(40);
 
     // ================= ESTADO E ARMAZENAMENTO LOCAL =================
-    const STORAGE_KEY = "portao_4bpm_state_v3";
+    const STORAGE_KEY = "portao_4bpm_state_v4";
     const DAYS_LABELS = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
 
     const defaultState = {
@@ -1413,6 +1464,62 @@
       saveLocal();
       document.getElementById("modal-settings").classList.add("hidden");
       alert("Configurações salvas!");
+    });
+
+
+    // ================= PROMPT AUTOMÁTICO DE INSTALAÇÃO NO MOBILE =================
+    document.getElementById("crest-install").innerHTML = getCrestSVG(40);
+    let deferredInstallPrompt = null;
+
+    function isMobileDevice() {
+      return /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+    }
+
+    function isAlreadyInstalled() {
+      return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+    }
+
+    function isIOSDevice() {
+      return /iPhone|iPad|iPod/i.test(navigator.userAgent);
+    }
+
+    const installBanner = document.getElementById("install-banner");
+    const btnConfirmInstall = document.getElementById("btn-confirm-install");
+    const btnDismissInstall = document.getElementById("btn-dismiss-install");
+    const installMsg = document.getElementById("install-banner-msg");
+
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      if (isMobileDevice() && !isAlreadyInstalled()) {
+        installBanner.classList.remove("hidden");
+      }
+    });
+
+    // No iOS (Safari) não existe beforeinstallprompt; exibe instrução direta se estiver no mobile e não instalado
+    window.addEventListener("load", () => {
+      if (isMobileDevice() && !isAlreadyInstalled() && isIOSDevice()) {
+        installMsg.innerHTML = '<strong>Instalar Portão 4º BPM</strong><br/>Toque em <b>Compartilhar</b> (ícone de seta) e depois em <b>"Adicionar à Tela de Início"</b>.';
+        btnConfirmInstall.classList.add("hidden");
+        installBanner.classList.remove("hidden");
+      }
+    });
+
+    btnConfirmInstall.addEventListener("click", async () => {
+      if (!deferredInstallPrompt) return;
+      installBanner.classList.add("hidden");
+      deferredInstallPrompt.prompt();
+      await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+    });
+
+    btnDismissInstall.addEventListener("click", () => {
+      installBanner.classList.add("hidden");
+    });
+
+    window.addEventListener("appinstalled", () => {
+      installBanner.classList.add("hidden");
+      deferredInstallPrompt = null;
     });
 
     // Registra Service Worker se disponível
