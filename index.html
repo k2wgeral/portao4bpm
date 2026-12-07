@@ -678,6 +678,18 @@
       gap: 8px;
       justify-content: flex-end;
     }
+
+    .slide-track.offline-mode {
+      background: linear-gradient(180deg, #3A3A40 0%, #27272B 50%, #1E1E22 100%);
+      box-shadow: inset 0 4px 10px rgba(0,0,0,0.65), none;
+      opacity: 0.92;
+      pointer-events: none;
+    }
+    .slide-track.offline-mode .slide-label {
+      color: #B4B4BC;
+      padding-left: 58px;
+      padding-right: 12px;
+    }
   </style>
 </head>
 <body>
@@ -687,7 +699,7 @@
     <section id="screen-login">
       <div class="top-bar">
         <span></span>
-        <button class="icon-btn" id="btn-open-settings" title="Configurar Web App">
+        <button class="icon-btn hidden" id="btn-open-settings" title="Configurar Web App">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
             <path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.488.488 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/>
           </svg>
@@ -812,6 +824,9 @@
           <div class="fob-keyring"></div>
         </div>
         <div id="gate-feedback" style="margin-top:12px; font-size:0.84rem; color:#9E9EA4; min-height:20px;"></div>
+        <div id="external-alert-box" class="hidden" style="margin-top:12px; width:100%; background:rgba(217,130,24,0.16); border:1px solid #D98218; color:#FBBF24; border-radius:12px; padding:10px 14px; font-size:0.86rem; font-weight:700; text-align:center;">
+          ⚠️ PORTÃO ACIONADO EXTERNAMENTE!
+        </div>
       </div>
 
       <div class="history-card">
@@ -905,16 +920,18 @@
     document.getElementById("crest-adm").innerHTML = getCrestSVG(40);
 
     // ================= ESTADO E ARMAZENAMENTO LOCAL =================
-    const STORAGE_KEY = "portao_4bpm_state_v4";
+    const STORAGE_KEY = "portao_4bpm_state_v7";
     const DAYS_LABELS = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
 
     const defaultState = {
-      apiUrl: "",
+      apiUrl: "https://script.google.com/macros/s/AKfycbzi_JyaVrgb9hN_wVG3jwrD_s4lZ9wfJ7Mf7mBsC5aJBUOzpbq9o0nEwWXfg1iMC6Y5xg/exec",
       gateLat: "-23.4249097",
       gateLon: "-51.9075267",
       gateRadius: 250,
       currentUser: null,
       greenUntil: 0,
+      espOnline: false,
+      lastEspSeen: 0,
       users: [
         { id: "1", nome: "Sd. Kleber", rg: "00000000", senha: "123", status: "ATIVO", isAdmin: true, bioId: "" },
         { id: "2", nome: "Sd. Pereira", rg: "98.412", senha: "123", status: "PENDENTE", isAdmin: false, bioId: "" },
@@ -937,6 +954,7 @@
     };
 
     let appState = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || defaultState;
+    appState.apiUrl = "https://script.google.com/macros/s/AKfycbzi_JyaVrgb9hN_wVG3jwrD_s4lZ9wfJ7Mf7mBsC5aJBUOzpbq9o0nEwWXfg1iMC6Y5xg/exec";
     let tempRegBioId = "";
     let gpsAllowed = true;
     let currentCoords = null;
@@ -1231,7 +1249,105 @@
       }
     });
 
-    // ================= TELA PRINCIPAL & SLIDE 30 SEGUNDOS =================
+    // ================= TELA PRINCIPAL, HEARTBEAT ESP32 & SLIDE 30 SEGUNDOS =================
+    const ESP_ONLINE_TIMEOUT_MS = 12000; // Considera online se o ESP respondeu nos últimos 12s
+    let espHeartbeatTimer = null;
+
+    function isEspActuallyOnline() {
+      if (!appState.apiUrl) return false;
+      return Boolean(appState.espOnline && (Date.now() - Number(appState.lastEspSeen || 0) <= ESP_ONLINE_TIMEOUT_MS));
+    }
+
+    async function checkEspOnlineStatus() {
+      if (!appState.apiUrl) {
+        appState.espOnline = false;
+        updateGateAvailabilityUI();
+        return;
+      }
+      try {
+        // Envia pedido de ping/status ao backend (que consulta o último heartbeat do ESP32)
+        const res = await fetch(`${appState.apiUrl}?action=espStatus&t=${Date.now()}`, { method: "GET" });
+        const data = await res.json();
+        if (data && data.ok && data.online === true) {
+          appState.espOnline = true;
+          appState.lastEspSeen = Date.now();
+          if (Array.isArray(data.history) && data.history.length > 0) {
+            appState.history = data.history.slice(0, 5);
+            const ul = document.getElementById("history-list");
+            if (ul) ul.innerHTML = appState.history.map(item => `<li>${item}</li>`).join("");
+          }
+          const extBox = document.getElementById("external-alert-box");
+          if (extBox) {
+            if (data.externalRecent === true) {
+              extBox.textContent = "⚠️ PORTÃO ACIONADO EXTERNAMENTE (" + (data.lastExternalLabel || "Controle/Botão") + ")";
+              extBox.classList.remove("hidden");
+            } else {
+              extBox.classList.add("hidden");
+            }
+          }
+        } else {
+          // Caso o backend ainda não tenha o endpoint espStatus, tenta POST action=pingEsp
+          const postResp = await callBackend("pingEsp", {});
+          if (postResp && postResp.ok && postResp.online === true) {
+            appState.espOnline = true;
+            appState.lastEspSeen = Date.now();
+          } else {
+            appState.espOnline = false;
+          }
+        }
+      } catch (err) {
+        appState.espOnline = false;
+      }
+      saveLocal();
+      updateGateAvailabilityUI();
+    }
+
+    function startEspHeartbeatLoop() {
+      stopEspHeartbeatLoop();
+      checkEspOnlineStatus();
+      espHeartbeatTimer = setInterval(() => {
+        if (!document.getElementById("screen-main").classList.contains("hidden")) {
+          checkEspOnlineStatus();
+        }
+      }, 4000);
+    }
+
+    function stopEspHeartbeatLoop() {
+      if (espHeartbeatTimer) {
+        clearInterval(espHeartbeatTimer);
+        espHeartbeatTimer = null;
+      }
+    }
+
+    function updateGateAvailabilityUI() {
+      const rem = Math.ceil((appState.greenUntil - Date.now()) / 1000);
+      const fb = document.getElementById("gate-feedback");
+
+      if (rem > 0) {
+        track.classList.remove("offline-mode");
+        track.classList.add("active-green");
+        knob.style.left = (getMaxSlide() + 5) + "px";
+        slideLabel.textContent = `PORTÃO ACIONADO (${rem}s)`;
+        return;
+      }
+
+      track.classList.remove("active-green");
+
+      if (!isEspActuallyOnline()) {
+        track.classList.add("offline-mode");
+        if (!dragging) knob.style.left = "5px";
+        slideLabel.textContent = "off-line";
+        fb.textContent = "Aguardando resposta do ESP32...";
+      } else {
+        track.classList.remove("offline-mode");
+        if (!dragging) knob.style.left = "5px";
+        slideLabel.textContent = "DESLIZE PARA ABRIR >>";
+        if (fb.textContent === "Aguardando resposta do ESP32...") {
+          fb.textContent = "ESP32 online e pronto.";
+        }
+      }
+    }
+
     function renderMain() {
       if (!appState.currentUser) return;
       document.getElementById("header-user-name").textContent = appState.currentUser.nome;
@@ -1239,7 +1355,8 @@
 
       const ul = document.getElementById("history-list");
       ul.innerHTML = appState.history.slice(0, 5).map(item => `<li>${item}</li>`).join("");
-      updateGreenTimerUI();
+      updateGateAvailabilityUI();
+      startEspHeartbeatLoop();
     }
 
     const track = document.getElementById("slide-track");
@@ -1253,7 +1370,8 @@
     }
 
     function onDragStart(clientX) {
-      if (Date.now() < appState.greenUntil) return; // Já está verde nos 30s
+      if (!isEspActuallyOnline()) return;
+      if (Date.now() < appState.greenUntil) return;
       dragging = true;
       startX = clientX - knob.offsetLeft;
       knob.style.transition = "none";
@@ -1276,6 +1394,11 @@
       knob.style.transition = "left 0.25s ease";
 
       if (currentLeft >= max * 0.78) {
+        if (!isEspActuallyOnline()) {
+          knob.style.left = "5px";
+          updateGateAvailabilityUI();
+          return;
+        }
         if (!gpsAllowed) {
           alert("Você está fora da área permitida pelo GPS para abrir o portão.");
           knob.style.left = "5px";
@@ -1306,7 +1429,7 @@
     }
 
     async function triggerGateOpen() {
-      appState.greenUntil = Date.now() + 30000; // 30 segundos exatos
+      appState.greenUntil = Date.now() + 30000;
       const logEntry = formatNowLog(appState.currentUser.nome);
       appState.history.unshift(logEntry);
       appState.history = appState.history.slice(0, 5);
@@ -1334,21 +1457,10 @@
       }
     }
 
-    function updateGreenTimerUI() {
-      const rem = Math.ceil((appState.greenUntil - Date.now()) / 1000);
-      if (rem > 0) {
-        track.classList.add("active-green");
-        knob.style.left = (getMaxSlide() + 5) + "px";
-        slideLabel.textContent = `PORTÃO ACIONADO (${rem}s)`;
-      } else {
-        track.classList.remove("active-green");
-        if (!dragging) knob.style.left = "5px";
-        slideLabel.textContent = "DESLIZE PARA ABRIR >>";
-      }
-    }
-    setInterval(updateGreenTimerUI, 500);
+    setInterval(updateGateAvailabilityUI, 500);
 
     document.getElementById("btn-logout").addEventListener("click", () => {
+      stopEspHeartbeatLoop();
       appState.currentUser = null;
       saveLocal();
       showScreen("screen-login");
