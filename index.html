@@ -690,6 +690,18 @@
       padding-left: 58px;
       padding-right: 12px;
     }
+
+    .version-pill {
+      display: inline-block;
+      background: #1C1C20;
+      border: 1px solid #3A3A42;
+      color: #A1A1AA;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      letter-spacing: 0.5px;
+    }
   </style>
 </head>
 <body>
@@ -698,7 +710,7 @@
     <!-- ==================== TELA 1: LOGIN / ACESSO SEGURO ==================== -->
     <section id="screen-login">
       <div class="top-bar">
-        <span></span>
+        <span class="version-pill" id="app-version-badge">VERSÃO V14.0</span>
         <button class="icon-btn hidden" id="btn-open-settings" title="Configurar Web App">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
             <path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.488.488 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/>
@@ -734,7 +746,7 @@
       </div>
 
       <div class="web-app-footer">
-        Configuração do Web App<br/>
+        Portão 4º BPM • <strong>Versão V14.0</strong><br/>
         <span id="footer-api-url">Modo Demonstração Local (clique na engrenagem)</span>
       </div>
     </section>
@@ -747,7 +759,7 @@
             <path d="M19 12H5M12 19l-7-7 7-7"/>
           </svg>
         </button>
-        <span></span>
+        <span class="version-pill">V14.0</span>
       </div>
 
       <div class="crest-wrapper" id="crest-register"></div>
@@ -864,14 +876,17 @@
 
     <!-- ==================== TELA 4: PAINEL ADM ==================== -->
     <section id="screen-adm" class="hidden">
-      <div class="adm-header">
-        <button class="icon-btn" id="btn-back-main" title="Voltar">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M19 12H5M12 19l-7-7 7-7"/>
-          </svg>
-        </button>
-        <span id="crest-adm"></span>
-        <h2>PAINEL ADM</h2>
+      <div class="adm-header" style="justify-content:space-between;">
+        <div style="display:flex; align-items:center; gap:14px;">
+          <button class="icon-btn" id="btn-back-main" title="Voltar">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M19 12H5M12 19l-7-7 7-7"/>
+            </svg>
+          </button>
+          <span id="crest-adm"></span>
+          <h2>PAINEL ADM</h2>
+        </div>
+        <span class="version-pill">V14.0</span>
       </div>
 
       <div class="card" style="margin-bottom:14px;">
@@ -994,16 +1009,21 @@
     }
     updateFooterUrl();
 
-    // ================= CHAMADA API GOOGLE APPS SCRIPT =================
+    // ================= CHAMADA API GOOGLE APPS SCRIPT (ANTI-CORS / REDIRECT SAFE) =================
+    const APP_VERSION = "V14.0";
+
     async function callBackend(action, payload = {}) {
       if (!appState.apiUrl) return null;
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), 15000);
+
+      // Envia via GET com payload JSON em query string para evitar bloqueio de redirect 302 no POST do Google Apps Script
       try {
-        const res = await fetch(appState.apiUrl, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({ action, ...payload }),
+        const encoded = encodeURIComponent(JSON.stringify({ action, ...payload }));
+        const getUrl = `${appState.apiUrl}?action=${encodeURIComponent(action)}&payload=${encoded}&t=${Date.now()}`;
+        const res = await fetch(getUrl, {
+          method: "GET",
+          redirect: "follow",
           signal: controller.signal
         });
         clearTimeout(timer);
@@ -1011,20 +1031,20 @@
         try {
           return JSON.parse(text);
         } catch (parseErr) {
-          console.error("Resposta não-JSON do Apps Script:", text.slice(0, 300));
+          console.error("Resposta não-JSON do Apps Script (GET):", text.slice(0, 300));
           return {
             ok: false,
-            message: "O servidor Google Apps Script retornou uma página HTML em vez de JSON. Verifique se o código foi implantado como Nova Versão com acesso 'Qualquer pessoa'."
+            message: "O Google Apps Script retornou HTML em vez de JSON. Confira se a implantação está como 'Qualquer pessoa' e atualizada."
           };
         }
-      } catch (err) {
+      } catch (getErr) {
         clearTimeout(timer);
-        console.error("Erro de rede callBackend:", err);
+        console.error("Erro de rede callBackend:", getErr);
         return {
           ok: false,
-          message: err.name === "AbortError"
-            ? "Tempo esgotado ao conectar com o servidor Google. Verifique sua internet e tente novamente."
-            : "Falha de comunicação com o servidor Google Apps Script: " + (err.message || "erro de rede")
+          message: getErr.name === "AbortError"
+            ? "Tempo esgotado ao conectar com o servidor Google. Tente novamente."
+            : "Falha de comunicação com o servidor Google Apps Script (" + (getErr.message || "Failed to fetch") + "). Verifique se a URL /exec está publicada como 'Qualquer pessoa'."
         };
       }
     }
