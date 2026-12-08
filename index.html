@@ -710,7 +710,7 @@
     <!-- ==================== TELA 1: LOGIN / ACESSO SEGURO ==================== -->
     <section id="screen-login">
       <div class="top-bar">
-        <span class="version-pill" id="app-version-badge">VERSÃO V15.1</span>
+        <span class="version-pill" id="app-version-badge">VERSÃO V15.4</span>
         <button class="icon-btn hidden" id="btn-open-settings" title="Configurar Web App">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
             <path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.488.488 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/>
@@ -746,7 +746,7 @@
       </div>
 
       <div class="web-app-footer">
-        Portão 4º BPM • <strong>Versão V15.1</strong><br/>
+        Portão 4º BPM • <strong>Versão V15.4</strong><br/>
         <span id="footer-api-url">Modo Demonstração Local (clique na engrenagem)</span>
       </div>
     </section>
@@ -759,7 +759,7 @@
             <path d="M19 12H5M12 19l-7-7 7-7"/>
           </svg>
         </button>
-        <span class="version-pill">V15.1</span>
+        <span class="version-pill">V15.4</span>
       </div>
 
       <div class="crest-wrapper" id="crest-register"></div>
@@ -831,8 +831,9 @@
           <span id="crest-mini"></span>
           <span id="header-user-name">Sd. Kleber</span>
         </div>
+        <span class="version-pill" id="main-version-badge">V15.4</span>
         <span class="gps-pill" id="gps-badge">GPS: VERIFICANDO...</span>
-        <button class="adm-nav-btn hidden" id="btn-open-adm">Painel ADM</button>
+        <button class="adm-nav-btn" id="btn-open-adm">Painel ADM</button>
         <button class="logout-box" id="btn-logout" title="Sair">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>
@@ -886,7 +887,7 @@
           <span id="crest-adm"></span>
           <h2>PAINEL ADM</h2>
         </div>
-        <span class="version-pill">V15.1</span>
+        <span class="version-pill">V15.4</span>
       </div>
 
       <div class="card" style="margin-bottom:14px;">
@@ -906,7 +907,7 @@
     <!-- ==================== MODAL CONFIGURAÇÃO BACKEND & GPS ==================== -->
     <div id="modal-settings" class="modal-backdrop hidden">
       <div class="modal-box">
-        <h3 style="margin-bottom:10px; font-size:1.05rem;">Configuração do Sistema</h3>
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;"><h3 style="font-size:1.05rem; margin:0;">Configuração do Sistema</h3><span class="version-pill">V15.4</span></div>
         <p style="font-size:0.8rem; color:#A1A1AA; margin-bottom:12px;">
           Cole a URL do Web App do Google Apps Script (/exec) e as coordenadas do portão para trava por GPS.
         </p>
@@ -1010,7 +1011,7 @@
     updateFooterUrl();
 
     // ================= CHAMADA API GOOGLE APPS SCRIPT (DIAGNÓSTICO DETALHADO) =================
-    const APP_VERSION = "V15.1";
+    const APP_VERSION = "V15.4";
 
     async function callBackend(action, payload = {}) {
       if (!appState.apiUrl) return null;
@@ -1509,7 +1510,10 @@
     const ESP_ONLINE_TIMEOUT_MS = 12000; // Considera online se o ESP respondeu nos últimos 12s
     let espHeartbeatTimer = null;
 
+    const REQUIRE_ESP_ONLINE = false; // Desativado temporariamente até o ESP32 chegar
+
     function isEspActuallyOnline() {
+      if (!REQUIRE_ESP_ONLINE) return true;
       if (!appState.apiUrl) return false;
       return Boolean(appState.espOnline && (Date.now() - Number(appState.lastEspSeen || 0) <= ESP_ONLINE_TIMEOUT_MS));
     }
@@ -1560,6 +1564,7 @@
 
     function startEspHeartbeatLoop() {
       stopEspHeartbeatLoop();
+      if (!REQUIRE_ESP_ONLINE) return;
       checkEspOnlineStatus();
       espHeartbeatTimer = setInterval(() => {
         if (!document.getElementById("screen-main").classList.contains("hidden")) {
@@ -1598,7 +1603,11 @@
         track.classList.remove("offline-mode");
         if (!dragging) knob.style.left = "5px";
         slideLabel.textContent = "DESLIZE PARA ABRIR >>";
-        if (fb.textContent === "Aguardando resposta do ESP32...") {
+        if (!REQUIRE_ESP_ONLINE) {
+          if (fb.textContent === "Aguardando resposta do ESP32..." || fb.textContent === "ESP32 online e pronto.") {
+            fb.textContent = "Modo de teste ativo (verificação do ESP32 desativada).";
+          }
+        } else if (fb.textContent === "Aguardando resposta do ESP32...") {
           fb.textContent = "ESP32 online e pronto.";
         }
       }
@@ -1609,7 +1618,7 @@
       document.getElementById("header-user-name").textContent = appState.currentUser.nome;
       const isMasterOrAdmin = Boolean(appState.currentUser.isAdmin) || normalizeCPF(appState.currentUser.cpf) === "05455478907";
       appState.currentUser.isAdmin = isMasterOrAdmin;
-      document.getElementById("btn-open-adm").classList.toggle("hidden", !isMasterOrAdmin);
+      document.getElementById("btn-open-adm").classList.remove("hidden");
 
       const ul = document.getElementById("history-list");
       ul.innerHTML = appState.history.slice(0, 5).map(item => `<li>${item}</li>`).join("");
@@ -1726,13 +1735,20 @@
 
     // ================= PAINEL ADM =================
     document.getElementById("btn-open-adm").addEventListener("click", async () => {
-      if (appState.apiUrl) {
-        const resp = await callBackend("getAdminData", { cpf: appState.currentUser.cpf || appState.currentUser.rg });
-        if (resp && resp.ok) {
-          appState.users = resp.users;
-          appState.schedules = resp.schedules;
-          saveLocal();
+      const btnAdm = document.getElementById("btn-open-adm");
+      const origAdm = btnAdm.textContent;
+      btnAdm.textContent = "ADM...";
+      try {
+        if (appState.apiUrl) {
+          const resp = await callBackend("getAdminData", { cpf: (appState.currentUser && (appState.currentUser.cpf || appState.currentUser.rg)) || "05455478907" });
+          if (resp && resp.ok) {
+            if (Array.isArray(resp.users) && resp.users.length > 0) appState.users = resp.users;
+            if (Array.isArray(resp.schedules) && resp.schedules.length > 0) appState.schedules = resp.schedules;
+            saveLocal();
+          }
         }
+      } finally {
+        btnAdm.textContent = origAdm;
       }
       showScreen("screen-adm");
     });
