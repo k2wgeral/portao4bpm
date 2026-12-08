@@ -719,20 +719,17 @@
       </button>
 
       <div class="card">
-        <div class="card-subtitle">OU ACESSO ALTERNATIVO (CONTINGÊNCIA)</div>
+        <div class="card-subtitle">OU ACESSO COM USUÁRIO E SENHA</div>
         <div class="input-group">
-          <input type="text" id="login-nome" class="input-field" placeholder="Nome de Guerra" autocomplete="username" />
+          <input type="tel" id="login-usuario" class="input-field" placeholder="Usuário (CPF ou Celular - somente números)" inputmode="numeric" pattern="[0-9]*" autocomplete="username" />
         </div>
         <div class="input-group">
-          <input type="text" id="login-rg" class="input-field" placeholder="RG" />
-        </div>
-        <div class="input-group">
-          <input type="password" id="login-senha" class="input-field" placeholder="Senha" autocomplete="current-password" />
+          <input type="password" id="login-senha" class="input-field" placeholder="Senha (padrão: 5 primeiros dígitos do CPF)" autocomplete="current-password" />
           <button type="button" class="toggle-pass" data-target="login-senha" aria-label="Mostrar senha">👁️</button>
         </div>
         <div class="row-2col">
-          <button type="button" class="btn btn-dark" id="btn-go-register">CADASTRAR</button>
-          <button type="button" class="btn btn-dark" id="btn-login-pass">ENTRAR COM SENHA</button>
+          <button type="button" class="btn btn-dark" id="btn-go-register">CADASTRAR USUÁRIO</button>
+          <button type="button" class="btn btn-dark" id="btn-login-pass">ENTRAR</button>
         </div>
       </div>
 
@@ -758,13 +755,39 @@
 
       <div class="card">
         <div class="input-group">
-          <input type="text" id="reg-nome" class="input-field" placeholder="Nome de Guerra (ex: Sd. Kleber)" />
+          <select id="reg-graduacao" class="input-field" aria-label="Graduação">
+            <option value="">Selecione a Graduação / Posto *</option>
+            <option value="Tenente-Coronel">Tenente-Coronel</option>
+            <option value="Major">Major</option>
+            <option value="Capitão">Capitão</option>
+            <option value="1º Tenente">1º Tenente</option>
+            <option value="2º Tenente">2º Tenente</option>
+            <option value="Aspirante Oficial">Aspirante Oficial</option>
+            <option value="Subtenente">Subtenente</option>
+            <option value="1º Sargento">1º Sargento</option>
+            <option value="2º Sargento">2º Sargento</option>
+            <option value="3º Sargento">3º Sargento</option>
+            <option value="Cabo">Cabo</option>
+            <option value="Soldado">Soldado</option>
+          </select>
         </div>
         <div class="input-group">
-          <input type="text" id="reg-rg" class="input-field" placeholder="RG" />
+          <input type="text" id="reg-nome-completo" class="input-field" placeholder="Nome Completo *" />
         </div>
         <div class="input-group">
-          <input type="password" id="reg-senha" class="input-field" placeholder="Senha" />
+          <input type="text" id="reg-nome-guerra" class="input-field" placeholder="Nome de Guerra (ex: Sd. Kleber)" />
+        </div>
+        <div class="input-group">
+          <input type="tel" id="reg-cpf" class="input-field" placeholder="CPF * (somente números)" inputmode="numeric" pattern="[0-9]*" />
+        </div>
+        <div class="input-group">
+          <input type="tel" id="reg-celular" class="input-field" placeholder="Celular Principal * (somente números, ex: 44999999999)" inputmode="numeric" pattern="[0-9]*" />
+        </div>
+        <div class="input-group">
+          <input type="tel" id="reg-celular2" class="input-field" placeholder="Celular 2 / Reserva (opcional, somente números)" inputmode="numeric" pattern="[0-9]*" />
+        </div>
+        <div class="input-group">
+          <input type="password" id="reg-senha" class="input-field" placeholder="Senha (em branco = 5 primeiros dígitos do CPF)" />
           <button type="button" class="toggle-pass" data-target="reg-senha">👁️</button>
         </div>
 
@@ -920,7 +943,7 @@
     document.getElementById("crest-adm").innerHTML = getCrestSVG(40);
 
     // ================= ESTADO E ARMAZENAMENTO LOCAL =================
-    const STORAGE_KEY = "portao_4bpm_state_v7";
+    const STORAGE_KEY = "portao_4bpm_state_v8";
     const DAYS_LABELS = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
 
     const defaultState = {
@@ -933,10 +956,7 @@
       espOnline: false,
       lastEspSeen: 0,
       users: [
-        { id: "1", nome: "Sd. Kleber", rg: "00000000", senha: "123", status: "ATIVO", isAdmin: true, bioId: "" },
-        { id: "2", nome: "Sd. Pereira", rg: "98.412", senha: "123", status: "PENDENTE", isAdmin: false, bioId: "" },
-        { id: "3", nome: "Cb. Almeida", rg: "74.205", senha: "123", status: "ATIVO", isAdmin: false, bioId: "" },
-        { id: "4", nome: "Sgt. Rocha", rg: "51.890", senha: "123", status: "BLOQUEADO", isAdmin: true, bioId: "" }
+        { id: "227", postoGrad: "Soldado", nome: "Kleber William", nomeCompleto: "KLEBER WILLIAM GOMES DE ALMEIDA", cpf: "05455478907", celular: "44920000905", senha: "05455", status: "ATIVO", isAdmin: true, bioId: "" }
       ],
       history: [
         "Sd. Kleber - 14:30 (27/06)",
@@ -1061,14 +1081,66 @@
       }
     }
 
-    // ================= LOGIN (DIGITAL + CONTINGÊNCIA) =================
+    // ================= LOGIN (DIGITAL RÁPIDA + USUÁRIO [CPF OU CELULAR SOMENTE NÚMEROS] E SENHA) =================
+    function enforceDigitsOnly(inputEl) {
+      if (!inputEl) return;
+      inputEl.addEventListener("input", () => {
+        const cleaned = inputEl.value.replace(/\D/g, "");
+        if (inputEl.value !== cleaned) inputEl.value = cleaned;
+      });
+    }
+
+    enforceDigitsOnly(document.getElementById("login-usuario"));
+    enforceDigitsOnly(document.getElementById("reg-cpf"));
+    enforceDigitsOnly(document.getElementById("reg-celular"));
+    enforceDigitsOnly(document.getElementById("reg-celular2"));
+
+    function normalizeCPF(val) {
+      return String(val || "").replace(/\D/g, "");
+    }
+
+    function normalizePhone(val) {
+      let digits = String(val || "").replace(/\D/g, "");
+      if (digits.length === 12 && digits.startsWith("0")) {
+        digits = digits.slice(1);
+      }
+      if (digits.length === 8 && ["7", "8", "9"].includes(digits[0])) {
+        digits = "449" + digits;
+      } else if (digits.length === 9 && digits[0] === "9") {
+        digits = "44" + digits;
+      } else if (digits.length === 10) {
+        const ddd = digits.slice(0, 2);
+        const local = digits.slice(2);
+        if (["7", "8", "9"].includes(local[0])) {
+          digits = ddd + "9" + local;
+        }
+      }
+      return digits;
+    }
+
+    function normalizeName(val) {
+      return String(val || "")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toUpperCase()
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function getEffectivePassword(userObj) {
+      const explicitPass = String(userObj?.senha || "").trim();
+      if (explicitPass) return explicitPass;
+      const cpfDigits = normalizeCPF(userObj?.cpf || userObj?.rg);
+      if (cpfDigits.length >= 5) return cpfDigits.slice(0, 5);
+      return "";
+    }
+
     document.getElementById("btn-bio-hero").addEventListener("click", async () => {
       const bioId = await authenticateBiometric();
       if (!bioId) {
-        alert("Leitura biométrica não concluída. Utilize Nome de Guerra, RG e Senha abaixo.");
+        alert("Digital não lida ou ainda não cadastrada neste aparelho. Entre com Usuário (CPF ou Celular) e Senha abaixo ou clique em Cadastrar Usuário.");
         return;
       }
-      // Busca usuário vinculado à digital
       if (appState.apiUrl) {
         const resp = await callBackend("loginBio", { bioId });
         if (resp && resp.ok) {
@@ -1083,7 +1155,7 @@
       }
 
       const found = appState.users.find(u => u.bioId === bioId && u.status === "ATIVO") ||
-                    appState.users.find(u => u.status === "ATIVO"); // fallback demo
+                    appState.users.find(u => u.status === "ATIVO");
       if (!found) {
         alert("Nenhum usuário ativo vinculado a esta digital.");
         return;
@@ -1094,36 +1166,56 @@
     });
 
     document.getElementById("btn-login-pass").addEventListener("click", async () => {
-      const nome = document.getElementById("login-nome").value.trim();
-      const rg = document.getElementById("login-rg").value.trim();
+      const rawUser = document.getElementById("login-usuario").value.trim();
       const senha = document.getElementById("login-senha").value.trim();
 
-      if (!rg || !senha) {
-        alert("Preencha RG e Senha (ou use a digital).");
+      if (!rawUser) {
+        alert("Digite seu CPF ou Celular (somente números).");
+        return;
+      }
+      if (/\D/.test(rawUser)) {
+        alert("Digite apenas números no campo Usuário (sem pontos, traços ou espaços).");
+        return;
+      }
+      if (!senha) {
+        alert("Digite sua senha (padrão: 5 primeiros dígitos do CPF).");
         return;
       }
 
+      const digitsUser = rawUser;
+      const phoneNorm = normalizePhone(digitsUser);
+
       if (appState.apiUrl) {
-        const resp = await callBackend("login", { nome, rg, senha });
+        const resp = await callBackend("login", {
+          usuario: digitsUser,
+          cpf: digitsUser,
+          celular: phoneNorm,
+          senha
+        });
         if (resp && resp.ok) {
           appState.currentUser = resp.user;
           if (resp.history) appState.history = resp.history;
           saveLocal();
           showScreen("screen-main");
         } else {
-          alert(resp?.message || "Acesso negado. Verifique credenciais ou aprovação do ADM.");
+          alert(resp?.message || "Usuário ou senha incorretos, ou cadastro ainda não aprovado.");
         }
         return;
       }
 
-      const user = appState.users.find(u =>
-        u.rg.toLowerCase() === rg.toLowerCase() &&
-        u.senha === senha &&
-        (!nome || u.nome.toLowerCase() === nome.toLowerCase())
-      );
+      const user = appState.users.find(u => {
+        const uCpf = normalizeCPF(u.cpf || u.rg);
+        const uCel1 = normalizePhone(u.celular || u.celular1 || u.telefone);
+        const uCel2 = normalizePhone(u.celular2);
+        const matchUser = (uCpf && uCpf === digitsUser) ||
+                          (uCel1 && (uCel1 === digitsUser || uCel1 === phoneNorm)) ||
+                          (uCel2 && (uCel2 === digitsUser || uCel2 === phoneNorm));
+        if (!matchUser) return false;
+        return getEffectivePassword(u) === senha;
+      });
 
       if (!user) {
-        alert("Usuário ou senha inválidos. (Demo: Nome 'Sd. Kleber', RG '00000000', Senha '123')");
+        alert("Usuário (CPF/Celular) ou senha inválidos.");
         return;
       }
       if (user.status !== "ATIVO") {
@@ -1135,18 +1227,23 @@
       showScreen("screen-main");
     });
 
-    // ================= CADASTRO =================
+    // ================= CADASTRO COMPLETO (COM ATUALIZAÇÃO E LIBERAÇÃO AUTOMÁTICA) =================
     document.getElementById("btn-go-register").addEventListener("click", () => {
       tempRegBioId = "";
       document.getElementById("reg-bio-label").textContent = "CADASTRAR DIGITAL";
-      document.getElementById("register-pending-box").classList.add("hidden");
+      const box = document.getElementById("register-pending-box");
+      box.classList.add("hidden");
+      box.style.background = "#614712";
+      box.style.borderColor = "#9A711D";
+      box.style.color = "#F7E8C8";
       showScreen("screen-register");
     });
 
     document.getElementById("btn-back-login").addEventListener("click", () => showScreen("screen-login"));
 
     document.getElementById("btn-reg-bio").addEventListener("click", async () => {
-      const nome = document.getElementById("reg-nome").value.trim() || "Militar";
+      const nome = document.getElementById("reg-nome-guerra").value.trim() ||
+                   document.getElementById("reg-nome-completo").value.trim() || "Militar";
       const id = await registerBiometric(nome);
       if (id) {
         tempRegBioId = id;
@@ -1155,36 +1252,136 @@
     });
 
     document.getElementById("btn-submit-register").addEventListener("click", async () => {
-      const nome = document.getElementById("reg-nome").value.trim();
-      const rg = document.getElementById("reg-rg").value.trim();
-      const senha = document.getElementById("reg-senha").value.trim();
+      const graduacao = document.getElementById("reg-graduacao").value.trim();
+      const nomeCompleto = document.getElementById("reg-nome-completo").value.trim();
+      const nomeGuerra = document.getElementById("reg-nome-guerra").value.trim();
+      const cpfRaw = document.getElementById("reg-cpf").value.trim();
+      const cel1Raw = document.getElementById("reg-celular").value.trim();
+      const cel2Raw = document.getElementById("reg-celular2").value.trim();
+      let senha = document.getElementById("reg-senha").value.trim();
 
-      if (!nome || !rg || !senha) {
-        alert("Preencha Nome de Guerra, RG e Senha.");
+      if (!graduacao) {
+        alert("Selecione a Graduação / Posto.");
+        return;
+      }
+      if (!nomeCompleto) {
+        alert("Preencha o Nome Completo.");
+        return;
+      }
+      if (!cpfRaw || /\D/.test(cpfRaw) || cpfRaw.length !== 11) {
+        alert("Preencha o CPF com exatamente 11 números (sem pontos ou traços).");
+        return;
+      }
+      if (!cel1Raw || /\D/.test(cel1Raw) || cel1Raw.length < 10) {
+        alert("Preencha o Celular Principal somente com números (DDD + número).");
+        return;
+      }
+      if (cel2Raw && /\D/.test(cel2Raw)) {
+        alert("O Celular 2 deve conter somente números.");
         return;
       }
 
+      // Senha padrão = 5 primeiros dígitos do CPF se não for digitada outra
+      if (!senha) {
+        senha = cpfRaw.slice(0, 5);
+      }
+
+      const cleanCpf = cpfRaw;
+      const cleanCel1 = normalizePhone(cel1Raw);
+      const cleanCel2 = normalizePhone(cel2Raw);
+      const displayNome = nomeGuerra || nomeCompleto;
+      const box = document.getElementById("register-pending-box");
+
       if (appState.apiUrl) {
-        const resp = await callBackend("register", { nome, rg, senha, bioId: tempRegBioId });
+        const resp = await callBackend("register", {
+          postoGrad: graduacao,
+          nomeCompleto,
+          nomeGuerra,
+          nome: displayNome,
+          cpf: cleanCpf,
+          celular: cel1Raw,
+          celular2: cel2Raw,
+          cleanCel1,
+          cleanCel2,
+          senha,
+          bioId: tempRegBioId
+        });
         if (resp && resp.ok) {
-          document.getElementById("register-pending-box").classList.remove("hidden");
+          if (resp.autoApproved && resp.user) {
+            appState.currentUser = resp.user;
+            if (resp.history) appState.history = resp.history;
+            saveLocal();
+            box.style.background = "#154728";
+            box.style.borderColor = "#2E8B57";
+            box.style.color = "#DCFCE7";
+            box.innerHTML = `<span style="font-size:1.5rem;">✅</span><div><strong>Cadastro localizado na base! Dados atualizados e acesso liberado automaticamente.</strong><br/>Entrando no sistema...</div>`;
+            box.classList.remove("hidden");
+            setTimeout(() => showScreen("screen-main"), 1100);
+          } else {
+            box.style.background = "#614712";
+            box.style.borderColor = "#9A711D";
+            box.style.color = "#F7E8C8";
+            box.innerHTML = `<span style="font-size:1.5rem;">⏳</span><div><strong>Cadastro enviado! Status: PENDENTE.</strong><br/>Aguardando aprovação de um administrador.</div>`;
+            box.classList.remove("hidden");
+          }
         } else {
           alert(resp?.message || "Erro ao enviar cadastro.");
         }
         return;
       }
 
+      // Modo local: localiza por CPF, Celular ou Nome Completo pré-cadastrado
+      const existingIdx = appState.users.findIndex(u => {
+        const uCpf = normalizeCPF(u.cpf || u.rg);
+        const uCel1 = normalizePhone(u.celular || u.celular1 || u.telefone);
+        const uCel2 = normalizePhone(u.celular2);
+        const uNome = normalizeName(u.nomeCompleto || u.nome);
+        return (cleanCpf && uCpf === cleanCpf) ||
+               (cleanCel1 && (uCel1 === cleanCel1 || uCel2 === cleanCel1)) ||
+               (normalizeName(nomeCompleto) && uNome === normalizeName(nomeCompleto));
+      });
+
+      if (existingIdx >= 0) {
+        const existing = appState.users[existingIdx];
+        if (String(existing.status || "").toUpperCase() === "BLOQUEADO") {
+          alert("Este cadastro encontra-se BLOQUEADO. Procure um administrador.");
+          return;
+        }
+        existing.postoGrad = graduacao;
+        existing.nomeCompleto = nomeCompleto;
+        existing.nome = displayNome;
+        existing.cpf = cleanCpf;
+        existing.celular = cel1Raw;
+        if (cel2Raw) existing.celular2 = cel2Raw;
+        existing.senha = senha;
+        if (tempRegBioId) existing.bioId = tempRegBioId;
+        existing.status = "ATIVO";
+        appState.currentUser = existing;
+        saveLocal();
+        box.style.background = "#154728";
+        box.style.borderColor = "#2E8B57";
+        box.style.color = "#DCFCE7";
+        box.innerHTML = `<span style="font-size:1.5rem;">✅</span><div><strong>Cadastro localizado! Dados atualizados e acesso liberado automaticamente.</strong><br/>Entrando no sistema...</div>`;
+        box.classList.remove("hidden");
+        setTimeout(() => showScreen("screen-main"), 1100);
+        return;
+      }
+
       appState.users.push({
         id: String(Date.now()),
-        nome,
-        rg,
+        postoGrad: graduacao,
+        nomeCompleto,
+        nome: displayNome,
+        cpf: cleanCpf,
+        celular: cel1Raw,
+        celular2: cel2Raw,
         senha,
         status: "PENDENTE",
         isAdmin: false,
         bioId: tempRegBioId
       });
       saveLocal();
-      document.getElementById("register-pending-box").classList.remove("hidden");
+      box.classList.remove("hidden");
     });
 
     // ================= GPS AO ABRIR O APP =================
@@ -1443,7 +1640,7 @@
         const resp = await callBackend("openGate", {
           userId: appState.currentUser.id,
           nome: appState.currentUser.nome,
-          rg: appState.currentUser.rg,
+          cpf: appState.currentUser.cpf || appState.currentUser.rg,
           coords: currentCoords
         });
         if (resp && resp.history) {
@@ -1469,7 +1666,7 @@
     // ================= PAINEL ADM =================
     document.getElementById("btn-open-adm").addEventListener("click", async () => {
       if (appState.apiUrl) {
-        const resp = await callBackend("getAdminData", { rg: appState.currentUser.rg });
+        const resp = await callBackend("getAdminData", { cpf: appState.currentUser.cpf || appState.currentUser.rg });
         if (resp && resp.ok) {
           appState.users = resp.users;
           appState.schedules = resp.schedules;
@@ -1485,15 +1682,15 @@
       document.getElementById("adm-saved-toast").classList.add("hidden");
       const usersDiv = document.getElementById("adm-users-list");
       usersDiv.innerHTML = appState.users.map((u, idx) => {
-        const stClass = u.status === "ATIVO" ? "st-ativo" : (u.status === "PENDENTE" ? "st-pendente" : "st-bloqueado");
-        const actionBtn = u.status === "PENDENTE"
+        const stClass = u.status === "ATIVO" ? "st-ativo" : ((u.status === "PENDENTE" || u.status === "PRE_CADASTRO") ? "st-pendente" : "st-bloqueado");
+        const actionBtn = (u.status === "PENDENTE" || u.status === "PRE_CADASTRO")
           ? `<button class="btn-mini btn-mini-green" onclick="setUserStatus(${idx}, 'ATIVO')">APROVAR</button>`
           : (u.status === "ATIVO"
               ? `<button class="btn-mini btn-mini-red" onclick="setUserStatus(${idx}, 'BLOQUEADO')">BLOQUEAR</button>`
               : `<button class="btn-mini btn-mini-green" onclick="setUserStatus(${idx}, 'ATIVO')">ATIVAR</button>`);
         return `
           <div class="user-row">
-            <div class="user-info-txt">${u.nome} <span style="color:#9E9EA4; font-weight:400;">(RG ${u.rg})</span></div>
+            <div class="user-info-txt">${u.postoGrad ? u.postoGrad + " " : ""}${u.nome} <span style="color:#9E9EA4; font-weight:400;">(${u.cpf ? "CPF " + u.cpf : ""}${u.cpf && u.celular ? " • " : ""}${u.celular || ""})</span></div>
             <span class="pill-status ${stClass}">${u.status}</span>
             ${actionBtn}
             <div class="adm-switch-wrap">
@@ -1549,7 +1746,7 @@
       saveLocal();
       if (appState.apiUrl) {
         await callBackend("saveAdminData", {
-          adminRg: appState.currentUser.rg,
+          adminCpf: appState.currentUser.cpf || appState.currentUser.rg,
           users: appState.users,
           schedules: appState.schedules
         });
