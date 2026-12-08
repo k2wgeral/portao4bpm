@@ -996,13 +996,37 @@
 
     // ================= CHAMADA API GOOGLE APPS SCRIPT =================
     async function callBackend(action, payload = {}) {
-      if (!appState.apiUrl) return null; // Usa estado local se ainda não configurou URL
-      const res = await fetch(appState.apiUrl, {
-        method: "POST",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({ action, ...payload })
-      });
-      return await res.json();
+      if (!appState.apiUrl) return null;
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 15000);
+      try {
+        const res = await fetch(appState.apiUrl, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action, ...payload }),
+          signal: controller.signal
+        });
+        clearTimeout(timer);
+        const text = await res.text();
+        try {
+          return JSON.parse(text);
+        } catch (parseErr) {
+          console.error("Resposta não-JSON do Apps Script:", text.slice(0, 300));
+          return {
+            ok: false,
+            message: "O servidor Google Apps Script retornou uma página HTML em vez de JSON. Verifique se o código foi implantado como Nova Versão com acesso 'Qualquer pessoa'."
+          };
+        }
+      } catch (err) {
+        clearTimeout(timer);
+        console.error("Erro de rede callBackend:", err);
+        return {
+          ok: false,
+          message: err.name === "AbortError"
+            ? "Tempo esgotado ao conectar com o servidor Google. Verifique sua internet e tente novamente."
+            : "Falha de comunicação com o servidor Google Apps Script: " + (err.message || "erro de rede")
+        };
+      }
     }
 
     // ================= NAVEGAÇÃO ENTRE TELAS =================
@@ -1166,6 +1190,7 @@
     });
 
     document.getElementById("btn-login-pass").addEventListener("click", async () => {
+      const btnLogin = document.getElementById("btn-login-pass");
       const rawUser = document.getElementById("login-usuario").value.trim();
       const senha = document.getElementById("login-senha").value.trim();
 
@@ -1186,19 +1211,27 @@
       const phoneNorm = normalizePhone(digitsUser);
 
       if (appState.apiUrl) {
-        const resp = await callBackend("login", {
-          usuario: digitsUser,
-          cpf: digitsUser,
-          celular: phoneNorm,
-          senha
-        });
-        if (resp && resp.ok) {
-          appState.currentUser = resp.user;
-          if (resp.history) appState.history = resp.history;
-          saveLocal();
-          showScreen("screen-main");
-        } else {
-          alert(resp?.message || "Usuário ou senha incorretos, ou cadastro ainda não aprovado.");
+        btnLogin.disabled = true;
+        const origTxt = btnLogin.textContent;
+        btnLogin.textContent = "ENTRANDO...";
+        try {
+          const resp = await callBackend("login", {
+            usuario: digitsUser,
+            cpf: digitsUser,
+            celular: phoneNorm,
+            senha
+          });
+          if (resp && resp.ok) {
+            appState.currentUser = resp.user;
+            if (resp.history) appState.history = resp.history;
+            saveLocal();
+            showScreen("screen-main");
+          } else {
+            alert(resp?.message || "Usuário ou senha incorretos, ou cadastro ainda não aprovado.");
+          }
+        } finally {
+          btnLogin.disabled = false;
+          btnLogin.textContent = origTxt;
         }
         return;
       }
@@ -1293,6 +1326,11 @@
       const box = document.getElementById("register-pending-box");
 
       if (appState.apiUrl) {
+        const btnReg = document.getElementById("btn-submit-register");
+        btnReg.disabled = true;
+        const origRegTxt = btnReg.textContent;
+        btnReg.textContent = "ENVIANDO...";
+        try {
         const resp = await callBackend("register", {
           postoGrad: graduacao,
           nomeCompleto,
@@ -1326,6 +1364,10 @@
           }
         } else {
           alert(resp?.message || "Erro ao enviar cadastro.");
+        }
+        } finally {
+          btnReg.disabled = false;
+          btnReg.textContent = origRegTxt;
         }
         return;
       }
