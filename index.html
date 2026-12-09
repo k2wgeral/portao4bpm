@@ -779,6 +779,49 @@
     .row-2col {
       grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
     }
+
+    .status-chips-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 16px;
+      width: 100%;
+    }
+    .status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid #2E8B57;
+      background: rgba(29, 185, 84, 0.14);
+      color: #4ADE80;
+      letter-spacing: 0.3px;
+      max-width: 100%;
+      transition: all 0.25s ease;
+    }
+    .status-chip svg {
+      flex-shrink: 0;
+    }
+    .status-chip.is-green {
+      border-color: #2E8B57;
+      background: rgba(29, 185, 84, 0.16);
+      color: #4ADE80;
+    }
+    .status-chip.is-red {
+      border-color: #B91C1C;
+      background: rgba(217, 30, 54, 0.18);
+      color: #F87171;
+    }
+    .status-chip.is-warn {
+      border-color: #B45309;
+      background: rgba(217, 130, 24, 0.16);
+      color: #FBBF24;
+    }
   </style>
 </head>
 <body>
@@ -787,7 +830,7 @@
     <!-- ==================== TELA 1: LOGIN / ACESSO SEGURO ==================== -->
     <section id="screen-login">
       <div class="top-bar">
-        <span class="version-pill" id="app-version-badge">VERSÃO V15.7</span>
+        <span class="version-pill" id="app-version-badge">VERSÃO V16.0</span>
         <button class="icon-btn hidden" id="btn-open-settings" title="Configurar Web App">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
             <path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.488.488 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/>
@@ -823,7 +866,7 @@
       </div>
 
       <div class="web-app-footer">
-        Portão 4º BPM • <strong>Versão V15.7</strong><br/>
+        Portão 4º BPM • <strong>Versão V16.0</strong><br/>
         <span id="footer-api-url">Modo Demonstração Local (clique na engrenagem)</span>
       </div>
     </section>
@@ -836,7 +879,7 @@
             <path d="M19 12H5M12 19l-7-7 7-7"/>
           </svg>
         </button>
-        <span class="version-pill">V15.7</span>
+        <span class="version-pill">V16.0</span>
       </div>
 
       <div class="crest-wrapper" id="crest-register"></div>
@@ -908,15 +951,35 @@
           <span id="crest-mini"></span>
           <span id="header-user-name">Sd. Kleber</span>
         </div>
-        <span class="version-pill" id="main-version-badge">V15.7</span>
-        <span class="gps-pill" id="gps-badge">GPS: VERIFICANDO...</span>
-        <button class="adm-nav-btn" id="btn-open-adm">Painel ADM</button>
-        <button class="logout-box" id="btn-logout" title="Sair">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>
-          </svg>
-        </button>
+        <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+          <span class="version-pill" id="main-version-badge">V16.0</span>
+          <button class="adm-nav-btn" id="btn-open-adm">Painel ADM</button>
+          <button class="logout-box" id="btn-logout" title="Sair">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>
+            </svg>
+          </button>
+        </div>
       </header>
+
+      <div class="status-chips-bar">
+        <span class="status-chip is-red" id="gate-status-badge">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="5" width="9" height="14" rx="1"/>
+            <rect x="13" y="5" width="9" height="14" rx="1"/>
+            <line x1="6.5" y1="5" x2="6.5" y2="19"/>
+            <line x1="17.5" y1="5" x2="17.5" y2="19"/>
+          </svg>
+          <span id="gate-status-text">PORTÃO: VERIFICANDO...</span>
+        </span>
+        <span class="status-chip is-warn" id="gps-badge">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+            <circle cx="12" cy="10" r="3"/>
+          </svg>
+          <span id="gps-text">GPS: VERIFICANDO...</span>
+        </span>
+      </div>
 
       <div class="remote-wrapper">
         <div class="remote-fob">
@@ -964,11 +1027,18 @@
           <span id="crest-adm"></span>
           <h2>PAINEL ADM</h2>
         </div>
-        <span class="version-pill">V15.7</span>
+        <span class="version-pill">V16.0</span>
       </div>
 
       <div class="card" style="margin-bottom:14px;">
         <div class="adm-section-title"><span>USUÁRIOS CADASTRADOS</span></div>
+        <div class="input-group" style="margin-bottom:8px;">
+          <input type="text" id="adm-user-search" class="input-field" placeholder="🔍 Buscar por nome, CPF, RG, celular ou status..." autocomplete="off" />
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; gap:8px;">
+          <small id="adm-users-count" style="color:#A1A1AA; font-size:0.75rem;">Carregando banco...</small>
+          <button type="button" class="btn btn-dark" style="padding:5px 10px; font-size:0.72rem;" id="btn-refresh-users">↻ ATUALIZAR BANCO</button>
+        </div>
         <div id="adm-users-list"></div>
       </div>
 
@@ -984,7 +1054,7 @@
     <!-- ==================== MODAL CONFIGURAÇÃO BACKEND & GPS ==================== -->
     <div id="modal-settings" class="modal-backdrop hidden">
       <div class="modal-box">
-        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;"><h3 style="font-size:1.05rem; margin:0;">Configuração do Sistema</h3><span class="version-pill">V15.7</span></div>
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;"><h3 style="font-size:1.05rem; margin:0;">Configuração do Sistema</h3><span class="version-pill">V16.0</span></div>
         <p style="font-size:0.8rem; color:#A1A1AA; margin-bottom:12px;">
           Cole a URL do Web App do Google Apps Script (/exec) e as coordenadas do portão para trava por GPS.
         </p>
@@ -1088,7 +1158,7 @@
     updateFooterUrl();
 
     // ================= CHAMADA API GOOGLE APPS SCRIPT (DIAGNÓSTICO DETALHADO) =================
-    const APP_VERSION = "V15.7";
+    const APP_VERSION = "V16.0";
 
     async function callBackend(action, payload = {}) {
       if (!appState.apiUrl) return null;
@@ -1533,9 +1603,10 @@
 
     function checkGPS() {
       const badge = document.getElementById("gps-badge");
+      const gpsText = document.getElementById("gps-text");
       if (!("geolocation" in navigator)) {
-        badge.textContent = "GPS: INDISPONÍVEL";
-        badge.className = "gps-pill warn";
+        gpsText.textContent = "GPS: INDISPONÍVEL";
+        badge.className = "status-chip is-red";
         gpsAllowed = true;
         return;
       }
@@ -1555,22 +1626,22 @@
             );
             if (dist <= radius) {
               gpsAllowed = true;
-              badge.textContent = "GPS: NA ÁREA PERMITIDA";
-              badge.className = "gps-pill";
+              gpsText.textContent = "GPS: ÁREA PERMITIDA";
+              badge.className = "status-chip is-green";
             } else {
               gpsAllowed = false;
-              badge.textContent = `GPS: FORA (${Math.round(dist)}m)`;
-              badge.className = "gps-pill danger";
+              gpsText.textContent = `GPS: FORA DA ÁREA (${Math.round(dist)}m)`;
+              badge.className = "status-chip is-red";
             }
           } else {
             gpsAllowed = true;
-            badge.textContent = "GPS: NA ÁREA PERMITIDA";
-            badge.className = "gps-pill";
+            gpsText.textContent = "GPS: ÁREA PERMITIDA";
+            badge.className = "status-chip is-green";
           }
         },
         () => {
-          badge.textContent = "GPS: ATIVE LOCALIZAÇÃO";
-          badge.className = "gps-pill warn";
+          gpsText.textContent = "GPS: NÃO PERMITIDO / INATIVO";
+          badge.className = "status-chip is-red";
           gpsAllowed = Number(appState.gateRadius || 0) === 0;
         },
         { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
@@ -1641,7 +1712,6 @@
 
     function startEspHeartbeatLoop() {
       stopEspHeartbeatLoop();
-      if (!REQUIRE_ESP_ONLINE) return;
       checkEspOnlineStatus();
       espHeartbeatTimer = setInterval(() => {
         if (!document.getElementById("screen-main").classList.contains("hidden")) {
@@ -1657,7 +1727,22 @@
       }
     }
 
+    function updateGateStatusChip() {
+      const gateBadge = document.getElementById("gate-status-badge");
+      const gateText = document.getElementById("gate-status-text");
+      if (!gateBadge || !gateText) return;
+      const realOnline = Boolean(appState.apiUrl && appState.espOnline && (Date.now() - Number(appState.lastEspSeen || 0) <= ESP_ONLINE_TIMEOUT_MS));
+      if (realOnline) {
+        gateBadge.className = "status-chip is-green";
+        gateText.textContent = "PORTÃO: ONLINE";
+      } else {
+        gateBadge.className = "status-chip is-red";
+        gateText.textContent = "PORTÃO: OFFLINE";
+      }
+    }
+
     function updateGateAvailabilityUI() {
+      updateGateStatusChip();
       const rem = Math.ceil((appState.greenUntil - Date.now()) / 1000);
       const fb = document.getElementById("gate-feedback");
 
@@ -1682,7 +1767,7 @@
         slideLabel.textContent = "DESLIZE PARA ABRIR >>";
         if (!REQUIRE_ESP_ONLINE) {
           if (fb.textContent === "Aguardando resposta do ESP32..." || fb.textContent === "ESP32 online e pronto.") {
-            fb.textContent = "Modo de teste ativo (verificação do ESP32 desativada).";
+            fb.textContent = "Modo de teste ativo (trava offline desativada).";
           }
         } else if (fb.textContent === "Aguardando resposta do ESP32...") {
           fb.textContent = "ESP32 online e pronto.";
@@ -1827,23 +1912,55 @@
     });
 
     // ================= PAINEL ADM =================
+    async function syncAllAdminDatabase(statusEl) {
+      if (!appState.apiUrl) return false;
+      if (statusEl) statusEl.textContent = "Puxando todo o banco de usuários...";
+      const resp = await callBackend("getAdminData", {
+        cpf: (appState.currentUser && (appState.currentUser.cpf || appState.currentUser.rg)) || "05455478907",
+        fetchAll: true
+      });
+      if (resp && resp.ok) {
+        if (Array.isArray(resp.users)) appState.users = resp.users;
+        if (Array.isArray(resp.schedules) && resp.schedules.length > 0) appState.schedules = resp.schedules;
+        saveLocal();
+        return true;
+      }
+      return false;
+    }
+
     document.getElementById("btn-open-adm").addEventListener("click", async () => {
       const btnAdm = document.getElementById("btn-open-adm");
       const origAdm = btnAdm.textContent;
       btnAdm.textContent = "ADM...";
       try {
-        if (appState.apiUrl) {
-          const resp = await callBackend("getAdminData", { cpf: (appState.currentUser && (appState.currentUser.cpf || appState.currentUser.rg)) || "05455478907" });
-          if (resp && resp.ok) {
-            if (Array.isArray(resp.users) && resp.users.length > 0) appState.users = resp.users;
-            if (Array.isArray(resp.schedules) && resp.schedules.length > 0) appState.schedules = resp.schedules;
-            saveLocal();
-          }
-        }
+        await syncAllAdminDatabase();
       } finally {
         btnAdm.textContent = origAdm;
       }
+      const searchInput = document.getElementById("adm-user-search");
+      if (searchInput) searchInput.value = "";
       showScreen("screen-adm");
+    });
+
+    document.getElementById("btn-refresh-users").addEventListener("click", async () => {
+      const btnRef = document.getElementById("btn-refresh-users");
+      const countEl = document.getElementById("adm-users-count");
+      btnRef.disabled = true;
+      btnRef.textContent = "BUSCANDO...";
+      try {
+        const ok = await syncAllAdminDatabase(countEl);
+        renderAdm();
+        if (!ok && countEl) {
+          countEl.textContent = `Exibindo ${appState.users.length} registro(s) locais (sem resposta da planilha).`;
+        }
+      } finally {
+        btnRef.disabled = false;
+        btnRef.textContent = "↻ ATUALIZAR BANCO";
+      }
+    });
+
+    document.getElementById("adm-user-search").addEventListener("input", () => {
+      renderAdm();
     });
 
     document.getElementById("btn-back-main").addEventListener("click", () => showScreen("screen-main"));
@@ -1851,28 +1968,85 @@
     function renderAdm() {
       document.getElementById("adm-saved-toast").classList.add("hidden");
       const usersDiv = document.getElementById("adm-users-list");
-      usersDiv.innerHTML = appState.users.map((u, idx) => {
-        const stClass = u.status === "ATIVO" ? "st-ativo" : ((u.status === "PENDENTE" || u.status === "PRE_CADASTRO") ? "st-pendente" : "st-bloqueado");
-        const actionBtn = (u.status === "PENDENTE" || u.status === "PRE_CADASTRO")
-          ? `<button class="btn-mini btn-mini-green" onclick="setUserStatus(${idx}, 'ATIVO')">APROVAR</button>`
-          : (u.status === "ATIVO"
-              ? `<button class="btn-mini btn-mini-red" onclick="setUserStatus(${idx}, 'BLOQUEADO')">BLOQUEAR</button>`
-              : `<button class="btn-mini btn-mini-green" onclick="setUserStatus(${idx}, 'ATIVO')">ATIVAR</button>`);
-        return `
-          <div class="user-row">
-            <div class="user-info-txt">${u.postoGrad ? u.postoGrad + " " : ""}${u.nome} <span style="color:#9E9EA4; font-weight:400;">(${u.cpf ? "CPF " + u.cpf : ""}${u.cpf && u.celular ? " • " : ""}${u.celular || ""})</span></div>
-            <span class="pill-status ${stClass}">${u.status}</span>
-            ${actionBtn}
-            <div class="adm-switch-wrap">
-              <small>ADM</small>
-              <label class="switch">
-                <input type="checkbox" ${u.isAdmin ? "checked" : ""} onchange="toggleUserAdmin(${idx}, this.checked)" />
-                <span class="slider-round"></span>
-              </label>
+      const countEl = document.getElementById("adm-users-count");
+      const searchInput = document.getElementById("adm-user-search");
+      const rawQuery = searchInput ? searchInput.value.trim() : "";
+      const normQuery = normalizeName(rawQuery);
+      const digitQuery = rawQuery.replace(/\D/g, "");
+
+      const indexedUsers = appState.users.map((u, idx) => ({ u, idx }));
+      const filtered = indexedUsers.filter(({ u }) => {
+        if (!rawQuery) return true;
+        const textHaystack = normalizeName([
+          u.postoGrad,
+          u.nome,
+          u.nomeCompleto,
+          u.status,
+          u.cpf,
+          u.rg,
+          u.celular,
+          u.celular2
+        ].filter(Boolean).join(" "));
+        const digitsHaystack = [
+          normalizeCPF(u.cpf),
+          normalizeCPF(u.rg),
+          normalizeCPF(u.celular),
+          normalizeCPF(u.celular2)
+        ].filter(Boolean).join(" ");
+
+        const matchText = normQuery && textHaystack.includes(normQuery);
+        const matchDigits = digitQuery && digitsHaystack.includes(digitQuery);
+        return Boolean(matchText || matchDigits);
+      });
+
+      if (countEl) {
+        countEl.textContent = rawQuery
+          ? `Encontrados: ${filtered.length} de ${appState.users.length} usuário(s)`
+          : `Total no banco: ${appState.users.length} usuário(s)`;
+      }
+
+      if (filtered.length === 0) {
+        usersDiv.innerHTML = `<div style="text-align:center; color:#9E9EA4; font-size:0.84rem; padding:14px 8px;">Nenhum usuário encontrado para "<strong>${rawQuery}</strong>".</div>`;
+      } else {
+        usersDiv.innerHTML = filtered.map(({ u, idx }) => {
+          const stUpper = String(u.status || "PRE_CADASTRO").toUpperCase();
+          const stClass = stUpper === "ATIVO" ? "st-ativo" : ((stUpper === "PENDENTE" || stUpper === "PRE_CADASTRO") ? "st-pendente" : "st-bloqueado");
+          const actionBtn = (stUpper === "PENDENTE" || stUpper === "PRE_CADASTRO")
+            ? `<button class="btn-mini btn-mini-green" onclick="setUserStatus(${idx}, 'ATIVO')">AUTORIZAR</button>`
+            : (stUpper === "ATIVO"
+                ? `<button class="btn-mini btn-mini-red" onclick="setUserStatus(${idx}, 'BLOQUEADO')">BLOQUEAR</button>`
+                : `<button class="btn-mini btn-mini-green" onclick="setUserStatus(${idx}, 'ATIVO')">AUTORIZAR</button>`);
+          const fullNameLine = (u.nomeCompleto && normalizeName(u.nomeCompleto) !== normalizeName(u.nome))
+            ? `<div style="font-size:0.74rem; color:#A1A1AA; font-weight:400;">${u.nomeCompleto}</div>`
+            : "";
+          const docsParts = [];
+          if (u.cpf) docsParts.push("CPF: " + u.cpf);
+          if (u.rg && u.rg !== u.cpf) docsParts.push("RG: " + u.rg);
+          if (u.celular) docsParts.push("Cel: " + u.celular);
+          if (u.celular2) docsParts.push("Cel 2: " + u.celular2);
+
+          return `
+            <div class="user-row" style="flex-wrap:wrap; gap:8px;">
+              <div class="user-info-txt" style="min-width:160px;">
+                <div>${u.postoGrad ? u.postoGrad + " " : ""}${u.nome}</div>
+                ${fullNameLine}
+                <div style="color:#9E9EA4; font-weight:400; font-size:0.74rem; margin-top:2px;">${docsParts.join(" • ") || "Sem documentos"}</div>
+              </div>
+              <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                <span class="pill-status ${stClass}">${stUpper}</span>
+                ${actionBtn}
+                <div class="adm-switch-wrap">
+                  <small>ADM</small>
+                  <label class="switch">
+                    <input type="checkbox" ${u.isAdmin ? "checked" : ""} onchange="toggleUserAdmin(${idx}, this.checked)" />
+                    <span class="slider-round"></span>
+                  </label>
+                </div>
+              </div>
             </div>
-          </div>
-        `;
-      }).join("");
+          `;
+        }).join("");
+      }
 
       const schedDiv = document.getElementById("adm-schedules-list");
       schedDiv.innerHTML = appState.schedules.map((sc, sIdx) => {
