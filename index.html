@@ -702,6 +702,83 @@
       border-radius: 999px;
       letter-spacing: 0.5px;
     }
+
+    /* Frame horizontal adaptativo sem cortes */
+    html, body {
+      width: 100%;
+      max-width: 100vw;
+      overflow-x: hidden;
+    }
+    .app-container {
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      padding: clamp(12px, 4vw, 20px) clamp(12px, 4vw, 20px) 28px;
+    }
+    @media (min-width: 520px) {
+      .app-container {
+        max-width: 460px;
+      }
+    }
+    .main-header {
+      margin: calc(-1 * clamp(12px, 4vw, 20px)) calc(-1 * clamp(12px, 4vw, 20px)) 20px calc(-1 * clamp(12px, 4vw, 20px));
+      padding: 10px clamp(10px, 3vw, 14px);
+      flex-wrap: wrap;
+      gap: 6px;
+      min-width: 0;
+    }
+    .user-badge {
+      min-width: 0;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    #header-user-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 120px;
+    }
+    .gps-pill, .adm-nav-btn, .version-pill {
+      flex-shrink: 0;
+      max-width: 100%;
+    }
+    .remote-fob {
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      height: clamp(128px, 34vw, 158px);
+      border-radius: 79px;
+      padding: 12px 24px 12px 14px;
+    }
+    .slide-track {
+      width: calc(100% - 14px);
+      min-width: 0;
+      height: clamp(64px, 17vw, 76px);
+    }
+    .slide-knob {
+      width: clamp(54px, 14.5vw, 66px);
+      height: clamp(54px, 14.5vw, 66px);
+    }
+    .slide-label {
+      font-size: clamp(0.74rem, 2.5vw, 0.88rem);
+      padding-left: clamp(52px, 14vw, 62px);
+      padding-right: 10px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .card, .history-card, .user-row, .sched-row, .modal-box {
+      min-width: 0;
+      max-width: 100%;
+    }
+    .user-info-txt {
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+    .row-2col {
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    }
   </style>
 </head>
 <body>
@@ -710,7 +787,7 @@
     <!-- ==================== TELA 1: LOGIN / ACESSO SEGURO ==================== -->
     <section id="screen-login">
       <div class="top-bar">
-        <span class="version-pill" id="app-version-badge">VERSÃO V15.6</span>
+        <span class="version-pill" id="app-version-badge">VERSÃO V15.7</span>
         <button class="icon-btn hidden" id="btn-open-settings" title="Configurar Web App">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
             <path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.488.488 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/>
@@ -746,7 +823,7 @@
       </div>
 
       <div class="web-app-footer">
-        Portão 4º BPM • <strong>Versão V15.6</strong><br/>
+        Portão 4º BPM • <strong>Versão V15.7</strong><br/>
         <span id="footer-api-url">Modo Demonstração Local (clique na engrenagem)</span>
       </div>
     </section>
@@ -759,7 +836,7 @@
             <path d="M19 12H5M12 19l-7-7 7-7"/>
           </svg>
         </button>
-        <span class="version-pill">V15.6</span>
+        <span class="version-pill">V15.7</span>
       </div>
 
       <div class="crest-wrapper" id="crest-register"></div>
@@ -831,7 +908,7 @@
           <span id="crest-mini"></span>
           <span id="header-user-name">Sd. Kleber</span>
         </div>
-        <span class="version-pill" id="main-version-badge">V15.6</span>
+        <span class="version-pill" id="main-version-badge">V15.7</span>
         <span class="gps-pill" id="gps-badge">GPS: VERIFICANDO...</span>
         <button class="adm-nav-btn" id="btn-open-adm">Painel ADM</button>
         <button class="logout-box" id="btn-logout" title="Sair">
@@ -865,9 +942,9 @@
         </div>
       </div>
 
-      <div class="history-card">
+      <div class="history-card hidden" id="admin-history-card">
         <div class="history-header">
-          <span>ÚLTIMAS ABERTURAS</span>
+          <span>ÚLTIMAS ABERTURAS (ADM)</span>
         </div>
         <ul class="history-list" id="history-list">
           <li>Sd. Kleber - 14:30 (27/06)</li>
@@ -887,7 +964,7 @@
           <span id="crest-adm"></span>
           <h2>PAINEL ADM</h2>
         </div>
-        <span class="version-pill">V15.6</span>
+        <span class="version-pill">V15.7</span>
       </div>
 
       <div class="card" style="margin-bottom:14px;">
@@ -907,7 +984,7 @@
     <!-- ==================== MODAL CONFIGURAÇÃO BACKEND & GPS ==================== -->
     <div id="modal-settings" class="modal-backdrop hidden">
       <div class="modal-box">
-        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;"><h3 style="font-size:1.05rem; margin:0;">Configuração do Sistema</h3><span class="version-pill">V15.6</span></div>
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;"><h3 style="font-size:1.05rem; margin:0;">Configuração do Sistema</h3><span class="version-pill">V15.7</span></div>
         <p style="font-size:0.8rem; color:#A1A1AA; margin-bottom:12px;">
           Cole a URL do Web App do Google Apps Script (/exec) e as coordenadas do portão para trava por GPS.
         </p>
@@ -1011,7 +1088,7 @@
     updateFooterUrl();
 
     // ================= CHAMADA API GOOGLE APPS SCRIPT (DIAGNÓSTICO DETALHADO) =================
-    const APP_VERSION = "V15.6";
+    const APP_VERSION = "V15.7";
 
     async function callBackend(action, payload = {}) {
       if (!appState.apiUrl) return null;
@@ -1620,11 +1697,17 @@
       appState.currentUser.isAdmin = isMasterOrAdmin;
       document.getElementById("btn-open-adm").classList.remove("hidden");
 
+      const histCard = document.getElementById("admin-history-card");
+      if (histCard) {
+        histCard.classList.toggle("hidden", !isMasterOrAdmin);
+      }
       const ul = document.getElementById("history-list");
-      const listToShow = (Array.isArray(appState.history) && appState.history.length > 0) ? appState.history.slice(0, 10) : [];
-      ul.innerHTML = listToShow.length
-        ? listToShow.map(item => `<li>${item}</li>`).join("")
-        : `<li style="color:#9E9EA4; font-size:0.9rem;">Nenhuma abertura registrada ainda.</li>`;
+      if (isMasterOrAdmin && ul) {
+        const listToShow = (Array.isArray(appState.history) && appState.history.length > 0) ? appState.history.slice(0, 10) : [];
+        ul.innerHTML = listToShow.length
+          ? listToShow.map(item => `<li>${item}</li>`).join("")
+          : `<li style="color:#9E9EA4; font-size:0.9rem;">Nenhuma abertura registrada ainda.</li>`;
+      }
       updateGateAvailabilityUI();
       startEspHeartbeatLoop();
     }
