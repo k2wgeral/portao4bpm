@@ -1,4 +1,4 @@
-const CACHE_NAME = 'portao-4bpm-v16-1';
+const CACHE_NAME = 'portao-4bpm-v16-2';
 const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './brasao_4bpm.png'];
 
 self.addEventListener('install', e => {

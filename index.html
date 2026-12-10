@@ -830,7 +830,7 @@
     <!-- ==================== TELA 1: LOGIN / ACESSO SEGURO ==================== -->
     <section id="screen-login">
       <div class="top-bar">
-        <span class="version-pill" id="app-version-badge">VERSÃO V16.1</span>
+        <span class="version-pill" id="app-version-badge">VERSÃO V16.2</span>
         <button class="icon-btn hidden" id="btn-open-settings" title="Configurar Web App">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
             <path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.488.488 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/>
@@ -866,7 +866,7 @@
       </div>
 
       <div class="web-app-footer">
-        Portão 4º BPM • <strong>Versão V16.1</strong><br/>
+        Portão 4º BPM • <strong>Versão V16.2</strong><br/>
         <span id="footer-api-url">Modo Demonstração Local (clique na engrenagem)</span>
       </div>
     </section>
@@ -879,7 +879,7 @@
             <path d="M19 12H5M12 19l-7-7 7-7"/>
           </svg>
         </button>
-        <span class="version-pill">V16.1</span>
+        <span class="version-pill">V16.2</span>
       </div>
 
       <div class="crest-wrapper" id="crest-register"></div>
@@ -952,7 +952,7 @@
           <span id="header-user-name">Sd. Kleber</span>
         </div>
         <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-          <span class="version-pill" id="main-version-badge">V16.1</span>
+          <span class="version-pill" id="main-version-badge">V16.2</span>
           <button class="adm-nav-btn" id="btn-open-adm">Painel ADM</button>
           <button class="logout-box" id="btn-logout" title="Sair">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -1027,7 +1027,7 @@
           <span id="crest-adm"></span>
           <h2>PAINEL ADM</h2>
         </div>
-        <span class="version-pill">V16.1</span>
+        <span class="version-pill">V16.2</span>
       </div>
 
       <div class="card" style="margin-bottom:14px;">
@@ -1042,7 +1042,7 @@
         <div id="adm-users-list"></div>
       </div>
 
-      <div class="card">
+      <div class="card" id="adm-schedules-card">
         <div class="adm-section-title"><span>PROGRAMAÇÃO AUTOMÁTICA (ESP32)</span></div>
         <div id="adm-schedules-list"></div>
       </div>
@@ -1054,7 +1054,7 @@
     <!-- ==================== MODAL CONFIGURAÇÃO BACKEND & GPS ==================== -->
     <div id="modal-settings" class="modal-backdrop hidden">
       <div class="modal-box">
-        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;"><h3 style="font-size:1.05rem; margin:0;">Configuração do Sistema</h3><span class="version-pill">V16.1</span></div>
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;"><h3 style="font-size:1.05rem; margin:0;">Configuração do Sistema</h3><span class="version-pill">V16.2</span></div>
         <p style="font-size:0.8rem; color:#A1A1AA; margin-bottom:12px;">
           Cole a URL do Web App do Google Apps Script (/exec) e as coordenadas do portão para trava por GPS.
         </p>
@@ -1157,8 +1157,28 @@
     }
     updateFooterUrl();
 
+    // ================= PERFIS DE ACESSO (3 NÍVEIS) =================
+    const MASTER_CPF = "05455478907";
+
+    function getCurrentUserRole() {
+      if (!appState.currentUser) return "USER";
+      const cpf = normalizeCPF(appState.currentUser.cpf || appState.currentUser.rg);
+      if (cpf === MASTER_CPF) return "ADM_MASTER";
+      if (Boolean(appState.currentUser.isAdmin) || appState.currentUser.role === "ADM") return "ADM";
+      return "USER";
+    }
+
+    function isMasterUser() {
+      return getCurrentUserRole() === "ADM_MASTER";
+    }
+
+    function isAnyAdminUser() {
+      const role = getCurrentUserRole();
+      return role === "ADM_MASTER" || role === "ADM";
+    }
+
     // ================= CHAMADA API GOOGLE APPS SCRIPT (DIAGNÓSTICO DETALHADO) =================
-    const APP_VERSION = "V16.1";
+    const APP_VERSION = "V16.2";
 
     async function callBackend(action, payload = {}) {
       if (!appState.apiUrl) return null;
@@ -1604,10 +1624,12 @@
     function checkGPS() {
       const badge = document.getElementById("gps-badge");
       const gpsText = document.getElementById("gps-text");
+      const master = isMasterUser();
+
       if (!("geolocation" in navigator)) {
-        gpsText.textContent = "GPS: INDISPONÍVEL";
-        badge.className = "status-chip is-red";
-        gpsAllowed = true;
+        gpsAllowed = master || Number(appState.gateRadius || 0) === 0;
+        gpsText.textContent = master ? "GPS: LIVRE (ADM MASTER)" : "GPS: INDISPONÍVEL";
+        badge.className = master ? "status-chip is-green" : "status-chip is-red";
         return;
       }
       navigator.geolocation.getCurrentPosition(
@@ -1628,6 +1650,10 @@
               gpsAllowed = true;
               gpsText.textContent = "GPS: ÁREA PERMITIDA";
               badge.className = "status-chip is-green";
+            } else if (master) {
+              gpsAllowed = true;
+              gpsText.textContent = `GPS: REMOTO MASTER (${Math.round(dist)}m)`;
+              badge.className = "status-chip is-green";
             } else {
               gpsAllowed = false;
               gpsText.textContent = `GPS: FORA DA ÁREA (${Math.round(dist)}m)`;
@@ -1640,9 +1666,15 @@
           }
         },
         () => {
-          gpsText.textContent = "GPS: NÃO PERMITIDO / INATIVO";
-          badge.className = "status-chip is-red";
-          gpsAllowed = Number(appState.gateRadius || 0) === 0;
+          if (master) {
+            gpsAllowed = true;
+            gpsText.textContent = "GPS: LIBERADO (ADM MASTER)";
+            badge.className = "status-chip is-green";
+          } else {
+            gpsText.textContent = "GPS: NÃO PERMITIDO / INATIVO";
+            badge.className = "status-chip is-red";
+            gpsAllowed = Number(appState.gateRadius || 0) === 0;
+          }
         },
         { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
       );
@@ -1777,17 +1809,24 @@
 
     function renderMain() {
       if (!appState.currentUser) return;
-      document.getElementById("header-user-name").textContent = appState.currentUser.nome;
-      const isMasterOrAdmin = Boolean(appState.currentUser.isAdmin) || normalizeCPF(appState.currentUser.cpf) === "05455478907";
-      appState.currentUser.isAdmin = isMasterOrAdmin;
-      document.getElementById("btn-open-adm").classList.remove("hidden");
+      const role = getCurrentUserRole();
+      const isMaster = role === "ADM_MASTER";
+      const isAdmin = role === "ADM_MASTER" || role === "ADM";
+
+      appState.currentUser.role = role;
+      appState.currentUser.isAdmin = isAdmin;
+
+      const roleTag = isMaster ? " • MASTER" : (isAdmin ? " • ADM" : "");
+      document.getElementById("header-user-name").textContent = appState.currentUser.nome + roleTag;
+
+      document.getElementById("btn-open-adm").classList.toggle("hidden", !isAdmin);
 
       const histCard = document.getElementById("admin-history-card");
       if (histCard) {
-        histCard.classList.toggle("hidden", !isMasterOrAdmin);
+        histCard.classList.toggle("hidden", !isAdmin);
       }
       const ul = document.getElementById("history-list");
-      if (isMasterOrAdmin && ul) {
+      if (isAdmin && ul) {
         const listToShow = (Array.isArray(appState.history) && appState.history.length > 0) ? appState.history.slice(0, 10) : [];
         ul.innerHTML = listToShow.length
           ? listToShow.map(item => `<li>${item}</li>`).join("")
@@ -1837,7 +1876,7 @@
           updateGateAvailabilityUI();
           return;
         }
-        if (!gpsAllowed) {
+        if (!isMasterUser() && !gpsAllowed) {
           alert("Você está fora da área permitida pelo GPS para abrir o portão.");
           knob.style.left = "5px";
           return;
@@ -2019,13 +2058,30 @@
         usersDiv.innerHTML = `<div style="text-align:center; color:#9E9EA4; font-size:0.84rem; padding:14px 8px;">Nenhum usuário encontrado para "<strong>${rawQuery}</strong>".</div>`;
       } else {
         usersDiv.innerHTML = filtered.map(({ u, idx }) => {
-          const stUpper = String(u.status || "PRE_CADASTRO").toUpperCase();
+          const callerIsMaster = isMasterUser();
+          const uCpf = normalizeCPF(u.cpf || u.rg);
+          const isRowMaster = uCpf === MASTER_CPF;
+          const stUpper = isRowMaster ? "ATIVO" : String(u.status || "PRE_CADASTRO").toUpperCase();
           const stClass = stUpper === "ATIVO" ? "st-ativo" : ((stUpper === "PENDENTE" || stUpper === "PRE_CADASTRO") ? "st-pendente" : "st-bloqueado");
-          const actionBtn = (stUpper === "PENDENTE" || stUpper === "PRE_CADASTRO")
-            ? `<button class="btn-mini btn-mini-green" onclick="setUserStatus(${idx}, 'ATIVO')">AUTORIZAR</button>`
-            : (stUpper === "ATIVO"
-                ? `<button class="btn-mini btn-mini-red" onclick="setUserStatus(${idx}, 'BLOQUEADO')">BLOQUEAR</button>`
-                : `<button class="btn-mini btn-mini-green" onclick="setUserStatus(${idx}, 'ATIVO')">AUTORIZAR</button>`);
+
+          const actionBtn = isRowMaster
+            ? `<span class="pill-status" style="background:#1D4ED8; color:#FFF;">ADM MASTER</span>`
+            : ((stUpper === "PENDENTE" || stUpper === "PRE_CADASTRO")
+                ? `<button class="btn-mini btn-mini-green" onclick="setUserStatus(${idx}, 'ATIVO')">AUTORIZAR</button>`
+                : (stUpper === "ATIVO"
+                    ? `<button class="btn-mini btn-mini-red" onclick="setUserStatus(${idx}, 'BLOQUEADO')">BLOQUEAR</button>`
+                    : `<button class="btn-mini btn-mini-green" onclick="setUserStatus(${idx}, 'ATIVO')">AUTORIZAR</button>`));
+
+          const admSwitchHtml = (!isRowMaster && callerIsMaster)
+            ? `<div class="adm-switch-wrap">
+                 <small>ADM</small>
+                 <label class="switch">
+                   <input type="checkbox" ${u.isAdmin ? "checked" : ""} onchange="toggleUserAdmin(${idx}, this.checked)" />
+                   <span class="slider-round"></span>
+                 </label>
+               </div>`
+            : (!isRowMaster && u.isAdmin ? `<span class="pill-status" style="background:#3F3F46; color:#E4E4E7;">ADM</span>` : "");
+
           const fullNameLine = (u.nomeCompleto && normalizeName(u.nomeCompleto) !== normalizeName(u.nome))
             ? `<div style="font-size:0.74rem; color:#A1A1AA; font-weight:400;">${u.nomeCompleto}</div>`
             : "";
@@ -2045,19 +2101,15 @@
               <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
                 <span class="pill-status ${stClass}">${stUpper}</span>
                 ${actionBtn}
-                <div class="adm-switch-wrap">
-                  <small>ADM</small>
-                  <label class="switch">
-                    <input type="checkbox" ${u.isAdmin ? "checked" : ""} onchange="toggleUserAdmin(${idx}, this.checked)" />
-                    <span class="slider-round"></span>
-                  </label>
-                </div>
+                ${admSwitchHtml}
               </div>
             </div>
           `;
         }).join("");
       }
 
+      const schedCard = document.getElementById("adm-schedules-card");
+      if (schedCard) schedCard.classList.toggle("hidden", !isMasterUser());
       const schedDiv = document.getElementById("adm-schedules-list");
       schedDiv.innerHTML = appState.schedules.map((sc, sIdx) => {
         const chips = DAYS_LABELS.map((d, dIdx) => `
