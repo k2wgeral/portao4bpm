@@ -847,6 +847,69 @@
       border-color: #3B82F6;
       color: #FFFFFF;
     }
+
+    .notice-board-card {
+      background: #121215;
+      border: 1px solid #2A2A30;
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 18px;
+      width: 100%;
+    }
+    .notice-board-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .notice-board-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      color: #F4F4F6;
+      flex: 1;
+    }
+    .notice-board-title::before,
+    .notice-board-title::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: #2E2E34;
+    }
+    .notice-image-frame {
+      width: 100%;
+      background: #0B0B0D;
+      border: 1px dashed #34343C;
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+    .notice-image-frame img {
+      display: block;
+      width: 100%;
+      height: auto;
+      object-fit: contain;
+    }
+    .notice-placeholder {
+      padding: 22px 14px;
+      text-align: center;
+      color: #9E9EA4;
+      font-size: 0.82rem;
+      line-height: 1.4;
+    }
+    .notice-actions-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
   </style>
 </head>
 <body>
@@ -855,7 +918,7 @@
     <!-- ==================== TELA 1: LOGIN / ACESSO SEGURO ==================== -->
     <section id="screen-login">
       <div class="top-bar">
-        <span class="version-pill" id="app-version-badge">VERSÃO V16.5</span>
+        <span class="version-pill" id="app-version-badge">VERSÃO V16.6</span>
         <button class="icon-btn hidden" id="btn-open-settings" title="Configurar Web App">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
             <path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.488.488 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/>
@@ -891,7 +954,7 @@
       </div>
 
       <div class="web-app-footer">
-        Portão 4º BPM • <strong>Versão V16.5</strong>
+        Portão 4º BPM • <strong>Versão V16.6</strong>
       </div>
     </section>
 
@@ -903,7 +966,7 @@
             <path d="M19 12H5M12 19l-7-7 7-7"/>
           </svg>
         </button>
-        <span class="version-pill">V16.5</span>
+        <span class="version-pill">V16.6</span>
       </div>
 
       <div class="crest-wrapper" id="crest-register"></div>
@@ -976,7 +1039,7 @@
           <span id="header-user-name">Sd. Kleber</span>
         </div>
         <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-          <span class="version-pill" id="main-version-badge">V16.5</span>
+          <span class="version-pill" id="main-version-badge">V16.6</span>
           <button class="adm-nav-btn" id="btn-open-adm">Painel ADM</button>
           <button class="logout-box" id="btn-logout" title="Sair">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -1029,6 +1092,21 @@
         </div>
       </div>
 
+      <div class="notice-board-card" id="user-notice-board">
+        <div class="notice-board-header">
+          <div class="notice-board-title"><span>MURAL DE RECADOS</span></div>
+        </div>
+        <div class="notice-image-frame" id="notice-image-frame">
+          <div class="notice-placeholder" id="notice-empty-msg">Nenhum recado em imagem anexado no momento.</div>
+          <img id="notice-board-img" class="hidden" alt="Recado do Portão" />
+        </div>
+        <div class="notice-actions-row" id="notice-edit-controls">
+          <input type="file" id="notice-file-input" accept="image/*" class="hidden" />
+          <button type="button" class="btn btn-dark" style="flex:1; padding:9px 10px; font-size:0.76rem;" id="btn-attach-notice">📎 ANEXAR IMAGEM</button>
+          <button type="button" class="btn btn-dark hidden" style="padding:9px 12px; font-size:0.76rem; color:#F87171; border-color:#7F1D1D;" id="btn-remove-notice">🗑️ REMOVER</button>
+        </div>
+      </div>
+
       <div class="history-card hidden" id="admin-history-card">
         <div class="history-header">
           <span>ÚLTIMAS ABERTURAS (ADM)</span>
@@ -1051,7 +1129,7 @@
           <span id="crest-adm"></span>
           <h2>PAINEL ADM</h2>
         </div>
-        <span class="version-pill">V16.5</span>
+        <span class="version-pill">V16.6</span>
       </div>
 
       <div class="adm-tabs-bar">
@@ -1086,7 +1164,7 @@
     <!-- ==================== MODAL CONFIGURAÇÃO BACKEND & GPS ==================== -->
     <div id="modal-settings" class="modal-backdrop hidden">
       <div class="modal-box">
-        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;"><h3 style="font-size:1.05rem; margin:0;">Configuração do Sistema</h3><span class="version-pill">V16.5</span></div>
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;"><h3 style="font-size:1.05rem; margin:0;">Configuração do Sistema</h3><span class="version-pill">V16.6</span></div>
         <p style="font-size:0.8rem; color:#A1A1AA; margin-bottom:12px;">
           Cole a URL do Web App do Google Apps Script (/exec) e as coordenadas do portão para trava por GPS.
         </p>
@@ -1160,6 +1238,7 @@
         "Sd. Martins - 09:05 (27/06)",
         "Ten. Silva - 07:50 (27/06)"
       ],
+      noticeImage: "",
       schedules: [
         { hora: "06:30", ativo: true, dias: [false, true, true, true, true, false, false] },
         { hora: "12:00", ativo: true, dias: [false, true, true, true, true, false, false] },
@@ -1205,7 +1284,7 @@
     }
 
     // ================= CHAMADA API GOOGLE APPS SCRIPT (DIAGNÓSTICO DETALHADO) =================
-    const APP_VERSION = "V16.5";
+    const APP_VERSION = "V16.6";
 
     async function callBackend(action, payload = {}) {
       if (!appState.apiUrl) return null;
@@ -1728,7 +1807,8 @@
     async function checkEspOnlineStatus() {
       if (!appState.apiUrl) {
         appState.espOnline = false;
-        updateGateAvailabilityUI();
+        renderNoticeBoard();
+      updateGateAvailabilityUI();
         return;
       }
       try {
@@ -1833,6 +1913,91 @@
         }
       }
     }
+
+
+    // ================= ESPAÇO DE RECADOS (TODOS OS USUÁRIOS) =================
+    function applyNoticeImageRatioLimit() {
+      const frame = document.getElementById("notice-image-frame");
+      const img = document.getElementById("notice-board-img");
+      if (!frame || !img) return;
+      const w = frame.clientWidth || 320;
+      const maxH = w * 2; // Comprimento (altura) no máximo o dobro da largura
+      frame.style.maxHeight = maxH + "px";
+      img.style.maxHeight = maxH + "px";
+    }
+
+    function renderNoticeBoard() {
+      const board = document.getElementById("user-notice-board");
+      const img = document.getElementById("notice-board-img");
+      const emptyMsg = document.getElementById("notice-empty-msg");
+      const btnRemove = document.getElementById("btn-remove-notice");
+      const editControls = document.getElementById("notice-edit-controls");
+      if (!board || !img || !emptyMsg) return;
+
+      // Disponível para todos os usuários logados
+      board.classList.remove("hidden");
+      if (editControls) editControls.classList.remove("hidden");
+
+      const src = String(appState.noticeImage || "").trim();
+      if (src) {
+        img.src = src;
+        img.classList.remove("hidden");
+        emptyMsg.classList.add("hidden");
+        if (btnRemove) btnRemove.classList.remove("hidden");
+      } else {
+        img.removeAttribute("src");
+        img.classList.add("hidden");
+        emptyMsg.classList.remove("hidden");
+        if (btnRemove) btnRemove.classList.add("hidden");
+      }
+      applyNoticeImageRatioLimit();
+    }
+
+    document.getElementById("notice-board-img").addEventListener("load", applyNoticeImageRatioLimit);
+    window.addEventListener("resize", applyNoticeImageRatioLimit);
+
+    document.getElementById("btn-attach-notice").addEventListener("click", () => {
+      document.getElementById("notice-file-input").click();
+    });
+
+    document.getElementById("notice-file-input").addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const tempImg = new Image();
+        tempImg.onload = () => {
+          const maxW = 900;
+          let targetW = tempImg.width || maxW;
+          let targetH = tempImg.height || maxW;
+          if (targetW > maxW) {
+            targetH = Math.round((targetH * maxW) / targetW);
+            targetW = maxW;
+          }
+          // Limita altura máxima ao dobro da largura já na renderização da imagem
+          if (targetH > targetW * 2) {
+            targetH = targetW * 2;
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = targetW;
+          canvas.height = targetH;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(tempImg, 0, 0, targetW, targetH);
+          appState.noticeImage = canvas.toDataURL("image/jpeg", 0.85);
+          saveLocal();
+          renderNoticeBoard();
+        };
+        tempImg.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+      e.target.value = "";
+    });
+
+    document.getElementById("btn-remove-notice").addEventListener("click", () => {
+      appState.noticeImage = "";
+      saveLocal();
+      renderNoticeBoard();
+    });
 
     function renderMain() {
       if (!appState.currentUser) return;
