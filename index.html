@@ -2121,7 +2121,7 @@
     }
 
     async function triggerGateOpen() {
-      appState.greenUntil = Date.now() + 30000;
+      appState.greenUntil = Date.now() + 42000;
       const logEntry = formatNowLog(appState.currentUser.nome);
       if (!Array.isArray(appState.history)) appState.history = [];
       appState.history.unshift(logEntry);
