@@ -918,7 +918,7 @@
     <!-- ==================== TELA 1: LOGIN / ACESSO SEGURO ==================== -->
     <section id="screen-login">
       <div class="top-bar">
-        <span class="version-pill" id="app-version-badge">VERSÃO V16.6</span>
+        <span class="version-pill" id="app-version-badge">VERSÃO V16.7</span>
         <button class="icon-btn hidden" id="btn-open-settings" title="Configurar Web App">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
             <path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.488.488 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/>
@@ -954,7 +954,7 @@
       </div>
 
       <div class="web-app-footer">
-        Portão 4º BPM • <strong>Versão V16.6</strong>
+        Portão 4º BPM • <strong>Versão V16.7</strong>
       </div>
     </section>
 
@@ -966,7 +966,7 @@
             <path d="M19 12H5M12 19l-7-7 7-7"/>
           </svg>
         </button>
-        <span class="version-pill">V16.6</span>
+        <span class="version-pill">V16.7</span>
       </div>
 
       <div class="crest-wrapper" id="crest-register"></div>
@@ -1039,7 +1039,7 @@
           <span id="header-user-name">Sd. Kleber</span>
         </div>
         <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-          <span class="version-pill" id="main-version-badge">V16.6</span>
+          <span class="version-pill" id="main-version-badge">V16.7</span>
           <button class="adm-nav-btn" id="btn-open-adm">Painel ADM</button>
           <button class="logout-box" id="btn-logout" title="Sair">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -1129,7 +1129,7 @@
           <span id="crest-adm"></span>
           <h2>PAINEL ADM</h2>
         </div>
-        <span class="version-pill">V16.6</span>
+        <span class="version-pill">V16.7</span>
       </div>
 
       <div class="adm-tabs-bar">
@@ -1164,7 +1164,7 @@
     <!-- ==================== MODAL CONFIGURAÇÃO BACKEND & GPS ==================== -->
     <div id="modal-settings" class="modal-backdrop hidden">
       <div class="modal-box">
-        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;"><h3 style="font-size:1.05rem; margin:0;">Configuração do Sistema</h3><span class="version-pill">V16.6</span></div>
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;"><h3 style="font-size:1.05rem; margin:0;">Configuração do Sistema</h3><span class="version-pill">V16.7</span></div>
         <p style="font-size:0.8rem; color:#A1A1AA; margin-bottom:12px;">
           Cole a URL do Web App do Google Apps Script (/exec) e as coordenadas do portão para trava por GPS.
         </p>
@@ -1284,7 +1284,7 @@
     }
 
     // ================= CHAMADA API GOOGLE APPS SCRIPT (DIAGNÓSTICO DETALHADO) =================
-    const APP_VERSION = "V16.6";
+    const APP_VERSION = "V16.7";
 
     async function callBackend(action, payload = {}) {
       if (!appState.apiUrl) return null;
@@ -1934,16 +1934,19 @@
       const editControls = document.getElementById("notice-edit-controls");
       if (!board || !img || !emptyMsg) return;
 
-      // Disponível para todos os usuários logados
+      const canManageNotice = isMasterUser();
+
+      // Todos os usuários visualizam o mural
       board.classList.remove("hidden");
-      if (editControls) editControls.classList.remove("hidden");
+      // Somente o ADM Master pode anexar ou remover imagem do mural
+      if (editControls) editControls.classList.toggle("hidden", !canManageNotice);
 
       const src = String(appState.noticeImage || "").trim();
       if (src) {
         img.src = src;
         img.classList.remove("hidden");
         emptyMsg.classList.add("hidden");
-        if (btnRemove) btnRemove.classList.remove("hidden");
+        if (btnRemove) btnRemove.classList.toggle("hidden", !canManageNotice);
       } else {
         img.removeAttribute("src");
         img.classList.add("hidden");
@@ -1957,6 +1960,7 @@
     window.addEventListener("resize", applyNoticeImageRatioLimit);
 
     document.getElementById("btn-attach-notice").addEventListener("click", () => {
+      if (!isMasterUser()) return;
       document.getElementById("notice-file-input").click();
     });
 
@@ -1994,6 +1998,7 @@
     });
 
     document.getElementById("btn-remove-notice").addEventListener("click", () => {
+      if (!isMasterUser()) return;
       appState.noticeImage = "";
       saveLocal();
       renderNoticeBoard();
