@@ -830,7 +830,7 @@
     <!-- ==================== TELA 1: LOGIN / ACESSO SEGURO ==================== -->
     <section id="screen-login">
       <div class="top-bar">
-        <span class="version-pill" id="app-version-badge">VERSÃO V16.3</span>
+        <span class="version-pill" id="app-version-badge">VERSÃO V16.4</span>
         <button class="icon-btn hidden" id="btn-open-settings" title="Configurar Web App">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
             <path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.488.488 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/>
@@ -866,8 +866,7 @@
       </div>
 
       <div class="web-app-footer">
-        Portão 4º BPM • <strong>Versão V16.3</strong><br/>
-        <span id="footer-api-url">Modo Demonstração Local (clique na engrenagem)</span>
+        Portão 4º BPM • <strong>Versão V16.4</strong>
       </div>
     </section>
 
@@ -879,7 +878,7 @@
             <path d="M19 12H5M12 19l-7-7 7-7"/>
           </svg>
         </button>
-        <span class="version-pill">V16.3</span>
+        <span class="version-pill">V16.4</span>
       </div>
 
       <div class="crest-wrapper" id="crest-register"></div>
@@ -952,7 +951,7 @@
           <span id="header-user-name">Sd. Kleber</span>
         </div>
         <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-          <span class="version-pill" id="main-version-badge">V16.3</span>
+          <span class="version-pill" id="main-version-badge">V16.4</span>
           <button class="adm-nav-btn" id="btn-open-adm">Painel ADM</button>
           <button class="logout-box" id="btn-logout" title="Sair">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -1027,7 +1026,7 @@
           <span id="crest-adm"></span>
           <h2>PAINEL ADM</h2>
         </div>
-        <span class="version-pill">V16.3</span>
+        <span class="version-pill">V16.4</span>
       </div>
 
       <div class="card" style="margin-bottom:14px;">
@@ -1054,7 +1053,7 @@
     <!-- ==================== MODAL CONFIGURAÇÃO BACKEND & GPS ==================== -->
     <div id="modal-settings" class="modal-backdrop hidden">
       <div class="modal-box">
-        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;"><h3 style="font-size:1.05rem; margin:0;">Configuração do Sistema</h3><span class="version-pill">V16.3</span></div>
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;"><h3 style="font-size:1.05rem; margin:0;">Configuração do Sistema</h3><span class="version-pill">V16.4</span></div>
         <p style="font-size:0.8rem; color:#A1A1AA; margin-bottom:12px;">
           Cole a URL do Web App do Google Apps Script (/exec) e as coordenadas do portão para trava por GPS.
         </p>
@@ -1149,13 +1148,8 @@
 
     function updateFooterUrl() {
       const el = document.getElementById("footer-api-url");
-      if (appState.apiUrl) {
-        el.textContent = appState.apiUrl.replace(/^https?:\/\//, "").slice(0, 46) + "...";
-      } else {
-        el.textContent = "Modo Demonstração Local (configure na engrenagem)";
-      }
+      if (el) el.textContent = "";
     }
-    updateFooterUrl();
 
     // ================= PERFIS DE ACESSO (3 NÍVEIS) =================
     const MASTER_CPF = "05455478907";
@@ -1178,7 +1172,7 @@
     }
 
     // ================= CHAMADA API GOOGLE APPS SCRIPT (DIAGNÓSTICO DETALHADO) =================
-    const APP_VERSION = "V16.3";
+    const APP_VERSION = "V16.4";
 
     async function callBackend(action, payload = {}) {
       if (!appState.apiUrl) return null;
@@ -1951,26 +1945,27 @@
     });
 
     // ================= PAINEL ADM =================
+    let lastDbSyncError = "";
+
     async function syncAllAdminDatabase(statusEl) {
+      lastDbSyncError = "";
       if (!appState.apiUrl) {
-        if (statusEl) statusEl.textContent = "Sem URL do Google Apps Script configurada.";
+        lastDbSyncError = "Sem URL da planilha configurada.";
+        if (statusEl) statusEl.textContent = lastDbSyncError;
         return false;
       }
-      if (statusEl) statusEl.textContent = "Puxando todo o banco de usuários...";
+      if (statusEl) statusEl.textContent = "Puxando todo o banco de usuários da planilha...";
       const resp = await callBackend("getAdminData", {
         cpf: (appState.currentUser && (appState.currentUser.cpf || appState.currentUser.rg)) || "05455478907",
         fetchAll: true
       });
-      if (resp && resp.ok) {
-        if (Array.isArray(resp.users)) appState.users = resp.users;
+      if (resp && resp.ok && Array.isArray(resp.users)) {
+        appState.users = resp.users;
         if (Array.isArray(resp.schedules) && resp.schedules.length > 0) appState.schedules = resp.schedules;
         saveLocal();
-        if (statusEl) statusEl.textContent = `Banco atualizado: ${appState.users.length} usuário(s) carregado(s).`;
         return true;
       }
-      if (statusEl) {
-        statusEl.textContent = `Erro ao puxar banco (${resp?.message || "sem resposta"}) • Local: ${appState.users.length} usuário(s).`;
-      }
+      lastDbSyncError = (resp && resp.message) ? resp.message : "Planilha não respondeu (reimplante o Apps Script como Nova versão).";
       return false;
     }
 
@@ -1996,11 +1991,8 @@
       btnRef.disabled = true;
       btnRef.textContent = "BUSCANDO...";
       try {
-        const ok = await syncAllAdminDatabase(countEl);
+        await syncAllAdminDatabase(countEl);
         renderAdm();
-        if (!ok && countEl) {
-          countEl.textContent = `Exibindo ${appState.users.length} registro(s) locais (sem resposta da planilha).`;
-        }
       } finally {
         btnRef.disabled = false;
         btnRef.textContent = "↻ ATUALIZAR BANCO";
@@ -2012,6 +2004,14 @@
     });
 
     document.getElementById("btn-back-main").addEventListener("click", () => showScreen("screen-main"));
+
+    function fmtMissing(val) {
+      const s = String(val || "").trim();
+      if (!s || s === "(Pré-cadastro)") {
+        return `<span style="color:#FBBF24; font-style:italic;">falta preencher</span>`;
+      }
+      return s;
+    }
 
     function renderAdm() {
       document.getElementById("adm-saved-toast").classList.add("hidden");
@@ -2029,6 +2029,7 @@
         const textHaystack = normalizeName([
           u.postoGrad,
           u.nome,
+          u.nomeGuerra,
           u.nomeCompleto,
           u.status,
           u.cpf,
@@ -2049,9 +2050,13 @@
       });
 
       if (countEl) {
-        countEl.textContent = rawQuery
-          ? `Encontrados: ${filtered.length} de ${appState.users.length} usuário(s)`
-          : `Total no banco: ${appState.users.length} usuário(s)`;
+        if (lastDbSyncError) {
+          countEl.innerHTML = `<span style="color:#F87171;">⚠️ ${lastDbSyncError}</span> (${appState.users.length} local)`;
+        } else {
+          countEl.textContent = rawQuery
+            ? `Encontrados: ${filtered.length} de ${appState.users.length} usuário(s)`
+            : `Total no banco: ${appState.users.length} usuário(s)`;
+        }
       }
 
       if (filtered.length === 0) {
@@ -2082,21 +2087,26 @@
                </div>`
             : (!isRowMaster && u.isAdmin ? `<span class="pill-status" style="background:#3F3F46; color:#E4E4E7;">ADM</span>` : "");
 
-          const fullNameLine = (u.nomeCompleto && normalizeName(u.nomeCompleto) !== normalizeName(u.nome))
-            ? `<div style="font-size:0.74rem; color:#A1A1AA; font-weight:400;">${u.nomeCompleto}</div>`
-            : "";
-          const docsParts = [];
-          if (u.cpf) docsParts.push("CPF: " + u.cpf);
-          if (u.rg && u.rg !== u.cpf) docsParts.push("RG: " + u.rg);
-          if (u.celular) docsParts.push("Cel: " + u.celular);
-          if (u.celular2) docsParts.push("Cel 2: " + u.celular2);
+          const postoHtml = fmtMissing(u.postoGrad);
+          const nomeCompletoHtml = fmtMissing(u.nomeCompleto || u.nome);
+          const nomeGuerraVal = (u.nomeGuerra && u.nomeGuerra !== u.nomeCompleto)
+            ? u.nomeGuerra
+            : ((u.nome && u.nome !== u.nomeCompleto && u.nome !== "(Pré-cadastro)") ? u.nome : "");
+          const nomeGuerraHtml = fmtMissing(nomeGuerraVal);
+          const cpfHtml = fmtMissing(u.cpf);
+          const rgHtml = fmtMissing(u.rg);
+          const cel1Html = fmtMissing(u.celular);
+          const cel2Html = fmtMissing(u.celular2);
 
           return `
             <div class="user-row" style="flex-wrap:wrap; gap:8px;">
-              <div class="user-info-txt" style="min-width:160px;">
-                <div>${u.postoGrad ? u.postoGrad + " " : ""}${u.nome}</div>
-                ${fullNameLine}
-                <div style="color:#9E9EA4; font-weight:400; font-size:0.74rem; margin-top:2px;">${docsParts.join(" • ") || "Sem documentos"}</div>
+              <div class="user-info-txt" style="min-width:180px; line-height:1.4;">
+                <div><strong>${postoHtml}</strong> • ${nomeCompletoHtml}</div>
+                <div style="color:#A1A1AA; font-weight:400; font-size:0.74rem;">Nome de Guerra: ${nomeGuerraHtml}</div>
+                <div style="color:#9E9EA4; font-weight:400; font-size:0.74rem; margin-top:2px;">
+                  CPF: ${cpfHtml} • RG: ${rgHtml}<br/>
+                  Cel 1: ${cel1Html} • Cel 2: ${cel2Html}
+                </div>
               </div>
               <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
                 <span class="pill-status ${stClass}">${stUpper}</span>
