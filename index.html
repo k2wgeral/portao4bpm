@@ -822,6 +822,31 @@
       background: rgba(217, 130, 24, 0.16);
       color: #FBBF24;
     }
+
+    .adm-tabs-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .adm-tab-btn {
+      background: #18181C;
+      border: 1px solid #34343C;
+      color: #A1A1AA;
+      border-radius: 12px;
+      padding: 12px 10px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      letter-spacing: 0.3px;
+      transition: all 0.2s ease;
+    }
+    .adm-tab-btn.active {
+      background: #2563EB;
+      border-color: #3B82F6;
+      color: #FFFFFF;
+    }
   </style>
 </head>
 <body>
@@ -830,7 +855,7 @@
     <!-- ==================== TELA 1: LOGIN / ACESSO SEGURO ==================== -->
     <section id="screen-login">
       <div class="top-bar">
-        <span class="version-pill" id="app-version-badge">VERSÃO V16.4</span>
+        <span class="version-pill" id="app-version-badge">VERSÃO V16.5</span>
         <button class="icon-btn hidden" id="btn-open-settings" title="Configurar Web App">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
             <path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.488.488 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/>
@@ -866,7 +891,7 @@
       </div>
 
       <div class="web-app-footer">
-        Portão 4º BPM • <strong>Versão V16.4</strong>
+        Portão 4º BPM • <strong>Versão V16.5</strong>
       </div>
     </section>
 
@@ -878,7 +903,7 @@
             <path d="M19 12H5M12 19l-7-7 7-7"/>
           </svg>
         </button>
-        <span class="version-pill">V16.4</span>
+        <span class="version-pill">V16.5</span>
       </div>
 
       <div class="crest-wrapper" id="crest-register"></div>
@@ -951,7 +976,7 @@
           <span id="header-user-name">Sd. Kleber</span>
         </div>
         <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-          <span class="version-pill" id="main-version-badge">V16.4</span>
+          <span class="version-pill" id="main-version-badge">V16.5</span>
           <button class="adm-nav-btn" id="btn-open-adm">Painel ADM</button>
           <button class="logout-box" id="btn-logout" title="Sair">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -1026,11 +1051,16 @@
           <span id="crest-adm"></span>
           <h2>PAINEL ADM</h2>
         </div>
-        <span class="version-pill">V16.4</span>
+        <span class="version-pill">V16.5</span>
       </div>
 
-      <div class="card" style="margin-bottom:14px;">
-        <div class="adm-section-title"><span>USUÁRIOS CADASTRADOS</span></div>
+      <div class="adm-tabs-bar">
+        <button type="button" class="adm-tab-btn active" id="btn-tab-adm-users">ADMINISTRAÇÃO DE USUÁRIOS</button>
+        <button type="button" class="adm-tab-btn" id="btn-tab-adm-sched">PROGRAMAÇÃO AUTOMÁTICA</button>
+      </div>
+
+      <div class="card" id="adm-users-card" style="margin-bottom:14px;">
+        <div class="adm-section-title"><span>ADMINISTRAÇÃO DE USUÁRIOS</span></div>
         <div class="input-group" style="margin-bottom:8px;">
           <input type="text" id="adm-user-search" class="input-field" placeholder="🔍 Buscar por nome, CPF, RG, celular ou status..." autocomplete="off" />
         </div>
@@ -1041,8 +1071,11 @@
         <div id="adm-users-list"></div>
       </div>
 
-      <div class="card" id="adm-schedules-card">
+      <div class="card hidden" id="adm-schedules-card">
         <div class="adm-section-title"><span>PROGRAMAÇÃO AUTOMÁTICA (ESP32)</span></div>
+        <div style="display:flex; justify-content:flex-end; margin-bottom:10px;">
+          <button type="button" class="btn btn-primary-blue" style="margin-top:0; width:auto; padding:8px 14px; font-size:0.78rem;" id="btn-add-schedule">+ CADASTRAR PROGRAMAÇÃO</button>
+        </div>
         <div id="adm-schedules-list"></div>
       </div>
 
@@ -1053,7 +1086,7 @@
     <!-- ==================== MODAL CONFIGURAÇÃO BACKEND & GPS ==================== -->
     <div id="modal-settings" class="modal-backdrop hidden">
       <div class="modal-box">
-        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;"><h3 style="font-size:1.05rem; margin:0;">Configuração do Sistema</h3><span class="version-pill">V16.4</span></div>
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;"><h3 style="font-size:1.05rem; margin:0;">Configuração do Sistema</h3><span class="version-pill">V16.5</span></div>
         <p style="font-size:0.8rem; color:#A1A1AA; margin-bottom:12px;">
           Cole a URL do Web App do Google Apps Script (/exec) e as coordenadas do portão para trava por GPS.
         </p>
@@ -1172,7 +1205,7 @@
     }
 
     // ================= CHAMADA API GOOGLE APPS SCRIPT (DIAGNÓSTICO DETALHADO) =================
-    const APP_VERSION = "V16.4";
+    const APP_VERSION = "V16.5";
 
     async function callBackend(action, payload = {}) {
       if (!appState.apiUrl) return null;
@@ -2013,8 +2046,45 @@
       return s;
     }
 
+    let activeAdmTab = "users"; // "users" ou "schedules"
+
+    function setAdmTab(tab) {
+      activeAdmTab = tab;
+      const btnUsers = document.getElementById("btn-tab-adm-users");
+      const btnSched = document.getElementById("btn-tab-adm-sched");
+      const usersCard = document.getElementById("adm-users-card");
+      const schedCard = document.getElementById("adm-schedules-card");
+
+      if (btnUsers) btnUsers.classList.toggle("active", tab === "users");
+      if (btnSched) btnSched.classList.toggle("active", tab === "schedules");
+      if (usersCard) usersCard.classList.toggle("hidden", tab !== "users");
+      if (schedCard) schedCard.classList.toggle("hidden", tab !== "schedules");
+    }
+
+    document.getElementById("btn-tab-adm-users").addEventListener("click", () => setAdmTab("users"));
+    document.getElementById("btn-tab-adm-sched").addEventListener("click", () => setAdmTab("schedules"));
+
+    document.getElementById("btn-add-schedule").addEventListener("click", () => {
+      if (!Array.isArray(appState.schedules)) appState.schedules = [];
+      appState.schedules.push({
+        hora: "08:00",
+        ativo: true,
+        dias: [false, true, true, true, true, true, false]
+      });
+      renderAdm();
+    });
+
+    function getUserPriorityRank(u) {
+      const uCpf = normalizeCPF(u.cpf || u.rg);
+      if (uCpf === MASTER_CPF || u.role === "ADM_MASTER") return 0; // 1º ADM Master
+      if (Boolean(u.isAdmin) || u.role === "ADM") return 1;            // 2º ADM Normal
+      return 2;                                                        // 3º Usuário Normal
+    }
+
     function renderAdm() {
       document.getElementById("adm-saved-toast").classList.add("hidden");
+      setAdmTab(activeAdmTab);
+
       const usersDiv = document.getElementById("adm-users-list");
       const countEl = document.getElementById("adm-users-count");
       const searchInput = document.getElementById("adm-user-search");
@@ -2022,7 +2092,14 @@
       const normQuery = normalizeName(rawQuery);
       const digitQuery = rawQuery.replace(/\D/g, "");
 
-      const indexedUsers = appState.users.map((u, idx) => ({ u, idx }));
+      const indexedUsers = appState.users
+        .map((u, idx) => ({ u, idx }))
+        .sort((a, b) => {
+          const rankDiff = getUserPriorityRank(a.u) - getUserPriorityRank(b.u);
+          if (rankDiff !== 0) return rankDiff;
+          return a.idx - b.idx;
+        });
+
       const queryTokens = normQuery ? normQuery.split(" ").filter(Boolean) : [];
       const filtered = indexedUsers.filter(({ u }) => {
         if (!rawQuery) return true;
@@ -2065,7 +2142,8 @@
         usersDiv.innerHTML = filtered.map(({ u, idx }) => {
           const callerIsMaster = isMasterUser();
           const uCpf = normalizeCPF(u.cpf || u.rg);
-          const isRowMaster = uCpf === MASTER_CPF;
+          const isRowMaster = uCpf === MASTER_CPF || u.role === "ADM_MASTER";
+          const isRowAdm = !isRowMaster && (Boolean(u.isAdmin) || u.role === "ADM");
           const stUpper = isRowMaster ? "ATIVO" : String(u.status || "PRE_CADASTRO").toUpperCase();
           const stClass = stUpper === "ATIVO" ? "st-ativo" : ((stUpper === "PENDENTE" || stUpper === "PRE_CADASTRO") ? "st-pendente" : "st-bloqueado");
 
@@ -2081,11 +2159,11 @@
             ? `<div class="adm-switch-wrap">
                  <small>ADM</small>
                  <label class="switch">
-                   <input type="checkbox" ${u.isAdmin ? "checked" : ""} onchange="toggleUserAdmin(${idx}, this.checked)" />
+                   <input type="checkbox" ${isRowAdm ? "checked" : ""} onchange="toggleUserAdmin(${idx}, this.checked)" />
                    <span class="slider-round"></span>
                  </label>
                </div>`
-            : (!isRowMaster && u.isAdmin ? `<span class="pill-status" style="background:#3F3F46; color:#E4E4E7;">ADM</span>` : "");
+            : (isRowAdm ? `<span class="pill-status" style="background:#3F3F46; color:#E4E4E7;">ADM</span>` : "");
 
           const postoHtml = fmtMissing(u.postoGrad);
           const nomeCompletoHtml = fmtMissing(u.nomeCompleto || u.nome);
@@ -2118,12 +2196,12 @@
         }).join("");
       }
 
-      const schedCard = document.getElementById("adm-schedules-card");
-      if (schedCard) schedCard.classList.remove("hidden");
       const schedDiv = document.getElementById("adm-schedules-list");
+      // Ordem visual de Seg a Dom (índices originais: 1=Seg, 2=Ter, 3=Qua, 4=Qui, 5=Sex, 6=Sáb, 0=Dom)
+      const segToDomOrder = [1, 2, 3, 4, 5, 6, 0];
       schedDiv.innerHTML = appState.schedules.map((sc, sIdx) => {
-        const chips = DAYS_LABELS.map((d, dIdx) => `
-          <span class="day-chip ${sc.dias[dIdx] ? "selected" : ""}" onclick="toggleSchedDay(${sIdx}, ${dIdx})">${d}</span>
+        const chips = segToDomOrder.map((origDayIdx) => `
+          <span class="day-chip ${sc.dias[origDayIdx] ? "selected" : ""}" onclick="toggleSchedDay(${sIdx}, ${origDayIdx})">${DAYS_LABELS[origDayIdx]}</span>
         `).join("");
         return `
           <div class="sched-row">
