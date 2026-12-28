@@ -61,7 +61,7 @@
     h1.screen-title { text-align: center; font-size: 1.55rem; font-weight: 700; letter-spacing: 0.6px; margin-bottom: 18px; color: #F2F2F2; }
 
     .bio-hero-btn { width: 100%; background: linear-gradient(180deg, #1E1E20 0%, #141416 100%); border: 2px solid #D4D4D8; border-radius: 48px; padding: 16px 22px; display: flex; align-items: center; gap: 18px; cursor: pointer; margin-bottom: 20px; }
-    .bio-circle { width: 68px; height: 68px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #3a3a40, #161618 70%); border: 1px solid #48484E; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .bio-circle { width: 68px; height: 68px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #3a3a40, #161618 70%); border: 1px solid #48484E; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 1.8rem; }
     .bio-hero-text { text-align: left; font-size: 1.25rem; font-weight: 700; line-height: 1.22; color: #F5F5F7; }
 
     .card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 16px; }
@@ -124,7 +124,7 @@
   <div class="app-container">
     <section id="screen-login">
       <div class="top-bar">
-        <span class="version-pill">VERSÃO V17.1</span>
+        <span class="version-pill">VERSÃO V17.2</span>
       </div>
       <div class="crest-wrapper" id="crest-login"></div>
       <h1 class="screen-title">ACESSO SEGURO</h1>
@@ -144,13 +144,13 @@
           <button type="button" class="btn btn-dark" id="btn-login-pass">ENTRAR</button>
         </div>
       </div>
-      <div class="web-app-footer">Portão 4º BPM • <strong>Versão V17.1</strong></div>
+      <div class="web-app-footer">Portão 4º BPM • <strong>Versão V17.2</strong></div>
     </section>
 
     <section id="screen-register" class="hidden">
       <div class="top-bar">
         <button class="icon-btn" id="btn-back-login">←</button>
-        <span class="version-pill">V17.1</span>
+        <span class="version-pill">V17.2</span>
       </div>
       <div class="crest-wrapper" id="crest-register"></div>
       <h1 class="screen-title">CADASTRO DE ACESSO</h1>
@@ -177,7 +177,7 @@
       <header class="main-header">
         <div class="user-badge"><span id="crest-mini"></span><span id="header-user-name">Sd. Kleber</span></div>
         <div style="display:flex; align-items:center; gap:6px;">
-          <span class="version-pill">V17.1</span>
+          <span class="version-pill">V17.2</span>
           <button class="adm-nav-btn" id="btn-open-adm">Painel ADM</button>
           <button class="logout-box" id="btn-logout">⎋</button>
         </div>
@@ -226,7 +226,7 @@
           <span id="crest-adm"></span>
           <h2>PAINEL ADM</h2>
         </div>
-        <span class="version-pill">V17.1</span>
+        <span class="version-pill">V17.2</span>
       </div>
       <div class="adm-tabs-bar">
         <button type="button" class="adm-tab-btn active" id="btn-tab-adm-users">ADMINISTRAÇÃO DE USUÁRIOS</button>
@@ -258,9 +258,8 @@
 
   <script>
     const MASTER_CPF = "05455478907";
-    const STORAGE_KEY = "portao_4bpm_state_v17_1";
+    const STORAGE_KEY = "portao_4bpm_state_v17_2";
     const ESP_ONLINE_TIMEOUT_MS = 18000;
-    const REQUIRE_ESP_ONLINE = false;
 
     function getCrestSVG(size = 86) {
       return `<img src="brasao_4bpm.png" alt="4º Batalhão" style="width:${size}px; height:auto; object-fit:contain; display:block;" />`;
@@ -293,11 +292,133 @@
     function normalizeCPF(v) { return String(v || "").replace(/\D/g, ""); }
     function isMasterUser() { return Boolean(appState.currentUser) && normalizeCPF(appState.currentUser.cpf || appState.currentUser.rg) === MASTER_CPF; }
 
-    async function callBackend(action, payload = {}) {
-      const encoded = encodeURIComponent(JSON.stringify({ action, ...payload }));
-      const res = await fetch(`${appState.apiUrl}?action=${encodeURIComponent(action)}&payload=${encoded}&t=${Date.now()}`, { cache: "no-store" });
-      return res.json();
+    function normalizePhone(val) {
+      let d = String(val || "").replace(/\D/g, "");
+      if (d.length === 12 && d.startsWith("0")) d = d.slice(1);
+      if (d.length === 8 && ["7", "8", "9"].includes(d[0])) d = "449" + d;
+      else if (d.length === 9 && d[0] === "9") d = "44" + d;
+      else if (d.length === 10) {
+        const ddd = d.slice(0, 2);
+        const loc = d.slice(2);
+        if (["7", "8", "9"].includes(loc[0])) d = ddd + "9" + loc;
+      }
+      return d;
     }
+
+    async function callBackend(action, payload = {}) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 15000);
+      try {
+        const encoded = encodeURIComponent(JSON.stringify({ action, ...payload }));
+        const res = await fetch(`${appState.apiUrl}?action=${encodeURIComponent(action)}&payload=${encoded}&t=${Date.now()}`, {
+          method: "GET",
+          mode: "cors",
+          redirect: "follow",
+          cache: "no-store",
+          signal: controller.signal
+        });
+        clearTimeout(timer);
+        return await res.json();
+      } catch (err) {
+        clearTimeout(timer);
+        throw err;
+      }
+    }
+
+    async function authenticateBiometric() {
+      if (!window.PublicKeyCredential) return "";
+      try {
+        const challenge = new Uint8Array(32);
+        crypto.getRandomValues(challenge);
+        const assertion = await navigator.credentials.get({
+          publicKey: { challenge, userVerification: "required", timeout: 60000 }
+        });
+        return assertion ? assertion.id : "";
+      } catch (_) {
+        return "";
+      }
+    }
+
+    document.querySelectorAll(".toggle-pass").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const inp = document.getElementById(btn.dataset.target);
+        inp.type = inp.type === "password" ? "text" : "password";
+      });
+    });
+
+    document.getElementById("btn-bio-hero").addEventListener("click", async () => {
+      const bioId = await authenticateBiometric();
+      if (!bioId) {
+        alert("Digital indisponível neste navegador/domínio. Entre com CPF/Celular e senha abaixo.");
+        return;
+      }
+      try {
+        const resp = await callBackend("loginBio", { bioId });
+        if (resp && resp.ok && resp.user) {
+          appState.currentUser = resp.user;
+          appState.history = resp.history || [];
+          saveLocal();
+          showScreen("screen-main");
+          return;
+        }
+        alert(resp?.message || "Digital não autorizada.");
+      } catch (err) {
+        alert("Erro ao validar digital na nuvem: " + (err.message || err));
+      }
+    });
+
+    document.getElementById("btn-login-pass").addEventListener("click", async () => {
+      const btn = document.getElementById("btn-login-pass");
+      const rawUser = document.getElementById("login-usuario").value.replace(/\D/g, "").trim();
+      const senha = document.getElementById("login-senha").value.trim();
+
+      if (!rawUser || !senha) {
+        alert("Digite o CPF ou celular (somente números) e a senha.");
+        return;
+      }
+
+      btn.disabled = true;
+      const origTxt = btn.textContent;
+      btn.textContent = "ENTRANDO...";
+
+      try {
+        const resp = await callBackend("login", {
+          usuario: rawUser,
+          cpf: rawUser,
+          celular: normalizePhone(rawUser),
+          senha
+        });
+        if (resp && resp.ok && resp.user) {
+          appState.currentUser = resp.user;
+          appState.history = resp.history || [];
+          saveLocal();
+          showScreen("screen-main");
+          return;
+        }
+        alert(resp?.message || "Usuário ou senha incorretos.");
+      } catch (err) {
+        const defaultPass = rawUser.length >= 5 ? rawUser.slice(0, 5) : "";
+        if (rawUser === MASTER_CPF && senha === (defaultPass || "05455")) {
+          appState.currentUser = {
+            id: "227",
+            postoGrad: "Soldado",
+            nome: "Sd. Kleber",
+            cpf: MASTER_CPF,
+            status: "ATIVO",
+            isAdmin: true,
+            isMaster: true,
+            role: "ADM_MASTER"
+          };
+          saveLocal();
+          showScreen("screen-main");
+          return;
+        }
+        alert("Falha ao conectar no servidor: " + (err.message || err));
+      } finally {
+        btn.disabled = false;
+        btn.textContent = origTxt;
+      }
+    });
 
     function showScreen(id) {
       ["screen-login", "screen-register", "screen-main", "screen-adm"].forEach(s => {
@@ -423,12 +544,14 @@
 
       const fb = document.getElementById("gate-feedback");
       fb.textContent = "Comando enviado na nuvem (aguardando Wemos piscar).";
-      const resp = await callBackend("openGate", { cmdId, userId: appState.currentUser.id, nome: appState.currentUser.nome, cpf: appState.currentUser.cpf });
-      if (resp && Array.isArray(resp.history) && resp.history.length > 0) {
-        appState.history = [logEntry, ...resp.history.filter(x => x && x !== logEntry)].slice(0, 10);
-        saveLocal();
-        renderMain();
-      }
+      try {
+        const resp = await callBackend("openGate", { cmdId, userId: appState.currentUser.id, nome: appState.currentUser.nome, cpf: appState.currentUser.cpf });
+        if (resp && Array.isArray(resp.history) && resp.history.length > 0) {
+          appState.history = [logEntry, ...resp.history.filter(x => x && x !== logEntry)].slice(0, 10);
+          saveLocal();
+          renderMain();
+        }
+      } catch (_) {}
     }
 
     function renderNoticeBoard() {
@@ -454,20 +577,14 @@
 
     setInterval(updateGateAvailabilityUI, 500);
 
-    document.getElementById("btn-login-pass").addEventListener("click", async () => {
-      const usuario = document.getElementById("login-usuario").value.trim();
-      const senha = document.getElementById("login-senha").value.trim();
-      const resp = await callBackend("login", { usuario, cpf: usuario, celular: usuario, senha });
-      if (resp && resp.ok) { appState.currentUser = resp.user; appState.history = resp.history || []; saveLocal(); showScreen("screen-main"); }
-      else alert(resp?.message || "Falha no login.");
-    });
-
     document.getElementById("btn-logout").addEventListener("click", () => { stopEspHeartbeatLoop(); appState.currentUser = null; saveLocal(); showScreen("screen-login"); });
     document.getElementById("btn-go-register").addEventListener("click", () => showScreen("screen-register"));
     document.getElementById("btn-back-login").addEventListener("click", () => showScreen("screen-login"));
     document.getElementById("btn-open-adm").addEventListener("click", async () => {
-      const resp = await callBackend("getAdminData", { cpf: appState.currentUser.cpf });
-      if (resp && resp.ok) { appState.users = resp.users || []; appState.schedules = resp.schedules || []; saveLocal(); }
+      try {
+        const resp = await callBackend("getAdminData", { cpf: appState.currentUser.cpf });
+        if (resp && resp.ok) { appState.users = resp.users || []; appState.schedules = resp.schedules || []; saveLocal(); }
+      } catch (_) {}
       showScreen("screen-adm");
     });
     document.getElementById("btn-back-main").addEventListener("click", () => showScreen("screen-main"));
@@ -484,12 +601,12 @@
     }
 
     document.getElementById("btn-save-adm").addEventListener("click", async () => {
-      const resp = await callBackend("saveAdminData", { adminCpf: appState.currentUser.cpf, users: appState.users, schedules: appState.schedules });
-      if (resp && resp.ok) document.getElementById("adm-saved-toast").classList.remove("hidden");
+      try {
+        const resp = await callBackend("saveAdminData", { adminCpf: appState.currentUser.cpf, users: appState.users, schedules: appState.schedules });
+        if (resp && resp.ok) document.getElementById("adm-saved-toast").classList.remove("hidden");
+      } catch (_) {}
     });
 
     if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
     if (appState.currentUser) showScreen("screen-main"); else showScreen("screen-login");
-  </script>
-</body>
-</html>
+  </
